@@ -1,0 +1,3242 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue-900:#0a2044;
+    --blue-800:#0f2c54;
+    --blue-700:#1a4a80;
+    --blue-600:#2563a3;
+    --blue-500:#4a8fd6;
+    --blue-100:#e7f0fb;
+    --blue-50:#f5f9fd;
+    --gold:#c99a3c;
+    --gold-light:#f7ecd4;
+    --ink:#101c2d;
+    --muted:#66768c;
+    --line:#e1e7f0;
+    --ok:#1c8a55;
+    --ok-bg:#e9f7ef;
+    --warn:#b5651d;
+    --warn-bg:#fdf2e6;
+    --danger:#c23a2e;
+    --danger-bg:#fbeceb;
+    --bg:#eef2f8;
+    --card:#ffffff;
+    --radius:12px;
+    --radius-sm:8px;
+    --shadow-sm:0 1px 2px rgba(15,27,45,.05), 0 1px 1px rgba(15,27,45,.04);
+    --shadow-md:0 6px 20px rgba(13,32,64,.08);
+    --shadow-lg:0 20px 50px rgba(10,20,44,.18);
+    --font-display:'Manrope',-apple-system,sans-serif;
+    --font-body:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono: 'SF Mono', 'Consolas', monospace;
+  }
+  *{box-sizing:border-box}
+  body,html{margin:0;padding:0;}
+  .app{
+    font-family:var(--font-body);
+    background:var(--bg);
+    background-image:radial-gradient(circle at top right, rgba(37,99,163,.06), transparent 45%);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--blue-500);color:#fff;}
+  .topbar{
+    background:linear-gradient(120deg,var(--blue-900) 0%,var(--blue-800) 55%,var(--blue-700) 100%);
+    color:#fff;
+    padding:20px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:14px;
+    box-shadow:0 4px 24px rgba(8,20,44,.18);
+    position:relative;
+    z-index:2;
+  }
+  .topbar::after{
+    content:'';position:absolute;left:0;right:0;bottom:0;height:3px;
+    background:linear-gradient(90deg,var(--gold),transparent 70%);
+  }
+  .topbar h1{margin:0;font-family:var(--font-display);font-size:19px;font-weight:800;letter-spacing:.2px;}
+  .topbar .sub{font-size:12.5px;opacity:.75;margin-top:3px;letter-spacing:.1px;}
+  .comp-badge{
+    background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.2);
+    padding:6px 14px;
+    border-radius:999px;
+    font-size:12.5px;
+    font-weight:600;
+    backdrop-filter:blur(6px);
+  }
+  .tabs{
+    display:flex;
+    gap:2px;
+    background:var(--blue-900);
+    padding:0 24px;
+    overflow-x:auto;
+    position:relative;
+    z-index:1;
+  }
+  .tab{
+    padding:13px 17px;
+    color:rgba(255,255,255,.58);
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.1px;
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+    white-space:nowrap;
+    user-select:none;
+    transition:color .15s, border-color .15s, background .15s;
+  }
+  .tab:hover{color:#fff;background:rgba(255,255,255,.04);}
+  .tab.active{color:#fff;border-bottom-color:var(--gold);}
+  .main{
+    flex:1;
+    padding:26px 24px 60px;
+    max-width:1180px;
+    width:100%;
+    margin:0 auto;
+  }
+  .panel{display:none;}
+  .panel.active{display:block;animation:fade .22s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 22px;
+    margin-bottom:18px;
+    box-shadow:var(--shadow-sm);
+    transition:box-shadow .15s;
+  }
+  .card:hover{box-shadow:var(--shadow-md);}
+  .card h2{
+    font-family:var(--font-display);
+    font-size:14.5px;
+    font-weight:800;
+    margin:0 0 16px;
+    color:var(--blue-800);
+    display:flex;
+    align-items:center;
+    gap:9px;
+    letter-spacing:.1px;
+  }
+  .card h2 .n{
+    background:var(--blue-800);
+    color:#fff;
+    width:22px;height:22px;border-radius:7px;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:800;
+    box-shadow:var(--shadow-sm);
+  }
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  .field{position:relative;margin-bottom:4px;}
+  .field label{
+    display:block;font-size:11px;font-weight:700;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;
+  }
+  .field input, .field select{
+    width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);
+    font-size:13.5px;background:#fff;color:var(--ink);font-family:inherit;
+    transition:border-color .12s, box-shadow .12s;
+  }
+  .field input:focus,.field select:focus{outline:none;border-color:var(--blue-500);box-shadow:0 0 0 3px rgba(74,143,214,.18);}
+  .field input[readonly]{background:var(--blue-50);color:var(--blue-800);font-weight:700;border-style:dashed;}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.4;}
+  .hint.warn{color:var(--warn);font-weight:600;}
+  .hint.ok{color:var(--ok);font-weight:600;}
+  .hint.danger{color:var(--danger);font-weight:600;}
+  .autocomplete-list{
+    position:absolute;top:100%;left:0;right:0;background:#fff;
+    border:1px solid var(--line);border-top:none;border-radius:0 0 var(--radius-sm) var(--radius-sm);
+    max-height:230px;overflow-y:auto;z-index:20;
+    box-shadow:var(--shadow-lg);
+  }
+  .autocomplete-item{padding:9px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid #f0f3f8;transition:background .1s;}
+  .autocomplete-item:hover, .autocomplete-item.hi{background:var(--blue-50);}
+  .autocomplete-item .m{color:var(--muted);font-size:11.5px;font-family:var(--mono);}
+  .autocomplete-item .s{float:right;font-size:10.5px;padding:2px 8px;border-radius:999px;background:var(--blue-100);color:var(--blue-700);font-weight:700;}
+  .autocomplete-item .s.bad{background:var(--danger-bg);color:var(--danger);}
+  .btn{
+    border:none;border-radius:var(--radius-sm);padding:10px 18px;font-size:13px;font-weight:700;
+    cursor:pointer;transition:filter .12s, transform .08s, box-shadow .12s;
+    letter-spacing:.1px;
+  }
+  .btn:hover{filter:brightness(1.08);box-shadow:var(--shadow-sm);}
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:linear-gradient(135deg,var(--blue-700),var(--blue-800));color:#fff;}
+  .btn-ghost{background:var(--blue-50);color:var(--blue-700);border:1.5px solid var(--line);}
+  .btn-danger{background:var(--danger-bg);color:var(--danger);}
+  .btn-sm{padding:6px 11px;font-size:11.5px;}
+  .row-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+  table{width:100%;border-collapse:collapse;font-size:12.8px;}
+  th{
+    text-align:left;padding:10px 12px;background:var(--blue-50);color:var(--blue-800);
+    font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;font-weight:800;
+    border-bottom:1.5px solid var(--line);
+    position:sticky;top:0;
+  }
+  td{padding:9px 12px;border-bottom:1px solid #eef1f6;vertical-align:top;}
+  tbody tr:nth-child(even) td{background:#fafbfd;}
+  tr:hover td{background:var(--blue-50)!important;}
+  .mono{font-family:var(--mono);}
+  .num{text-align:right;font-variant-numeric:tabular-nums;}
+  .empty{text-align:center;color:var(--muted);padding:32px 10px;font-size:13px;}
+  .totals-bar{
+    display:flex;gap:24px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);
+    flex-wrap:wrap;
+  }
+  .totals-bar .t{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px;}
+  .totals-bar .t b{display:block;font-size:17px;color:var(--blue-800);font-family:var(--mono);font-weight:700;margin-top:3px;}
+  .badge-verba{
+    display:inline-block;background:var(--blue-100);color:var(--blue-700);
+    padding:3px 9px;border-radius:6px;font-weight:700;font-size:11.5px;
+  }
+  textarea.export-box{
+    width:100%;min-height:160px;font-family:var(--mono);font-size:12.5px;
+    border:1px solid var(--blue-800);border-radius:var(--radius-sm);padding:12px;background:var(--blue-900);color:#dce8fb;
+    resize:vertical;line-height:1.5;
+  }
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--blue-900);color:#fff;padding:11px 22px;border-radius:999px;
+    font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);
+    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;
+    z-index:100;border:1px solid rgba(255,255,255,.1);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px);}
+  .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .summary-card{
+    background:var(--card);border:1px solid var(--line);border-left:3px solid var(--blue-600);border-radius:var(--radius);
+    padding:18px;box-shadow:var(--shadow-sm);
+  }
+  .summary-card .label{font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:700;letter-spacing:.4px;}
+  .summary-card .value{font-family:var(--font-display);font-size:23px;font-weight:800;color:var(--blue-800);margin-top:8px;}
+  .footer-note{font-size:11.5px;color:var(--muted);text-align:center;margin-top:28px;}
+  .del-btn{background:none;border:none;color:var(--danger);cursor:pointer;font-size:15px;padding:0;}
+  .filter-bar{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr 1fr auto;gap:12px;align-items:end;margin-bottom:14px;}
+  .filter-bar .field{margin-bottom:0;}
+  tr.row-dup{animation:flashDup 1.6s ease 2;}
+  @keyframes flashDup{
+    0%{background:var(--gold-light);}
+    50%{background:#f2dca4;}
+    100%{background:transparent;}
+  }
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(11,37,69,.55);
+    display:flex;align-items:center;justify-content:center;z-index:200;
+  }
+  .modal-box{
+    background:#fff;border-radius:var(--radius);padding:22px 24px;max-width:420px;width:92%;
+    box-shadow:0 20px 60px rgba(0,0,0,.3);
+  }
+  .modal-box h3{margin:0 0 10px;font-size:15px;color:var(--blue-800);}
+  .modal-box p{margin:0 0 14px;font-size:13.5px;color:var(--ink);line-height:1.5;}
+  .modal-box .row-actions{margin-top:6px;}
+  /* ===== prazos da folha ===== */
+  .prazo-banner{
+    display:flex;align-items:flex-start;gap:12px;
+    border-radius:var(--radius);padding:13px 16px;margin-bottom:16px;
+    font-size:13px;line-height:1.45;border:1px solid transparent;
+  }
+  .prazo-banner .ico{font-size:18px;line-height:1;}
+  .prazo-banner b{font-weight:800;}
+  .prazo-banner.info{background:var(--blue-50);border-color:var(--blue-100);color:var(--blue-800);}
+  .prazo-banner.warn{background:var(--warn-bg);border-color:#f3d5b5;color:var(--warn);}
+  .prazo-banner.danger{background:var(--danger-bg);border-color:#f1c4c0;color:var(--danger);}
+  .prazo-banner .acao{margin-left:auto;white-space:nowrap;}
+  .comp-badge.prazo-warn{background:rgba(201,154,60,.25);border-color:var(--gold);}
+  .comp-badge.prazo-danger{background:rgba(194,58,46,.35);border-color:#e08a82;}
+  .folder-meta{font-size:10.5px;font-weight:600;opacity:.85;margin-top:3px;}
+  /* ===== anotações ===== */
+  textarea.notas-box{
+    width:100%;min-height:340px;padding:14px 16px;border:1.5px solid var(--line);border-radius:var(--radius-sm);
+    font-family:var(--font-body);font-size:14px;line-height:1.6;color:var(--ink);resize:vertical;
+    background:#fffdf7;
+  }
+  textarea.notas-box:focus{outline:none;border-color:var(--blue-500);box-shadow:0 0 0 3px rgba(74,143,214,.18);}
+  .notas-status{font-size:11.5px;color:var(--muted);}
+  .notas-preview{white-space:pre-wrap;font-size:13px;line-height:1.55;background:#fffdf7;border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;max-height:200px;overflow:auto;}
+  /* ===== lançamento avulso ===== */
+  .badge-avulso{
+    display:inline-block;background:var(--gold-light);color:#8a6418;
+    padding:2px 7px;border-radius:6px;font-weight:800;font-size:10px;letter-spacing:.3px;text-transform:uppercase;
+    vertical-align:middle;
+  }
+  .avulso-box{border:1.5px dashed var(--gold);background:#fffbf2;border-radius:var(--radius-sm);padding:14px;}
+  .mode-row{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:10px;}
+  .mode-row label{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+  @media (max-width:720px){
+    .filter-bar{grid-template-columns:1fr;}
+    .grid,.grid3,.summary-grid{grid-template-columns:1fr;}
+    .main{padding:14px;}
+  }
+</style>
+
+<div class="app">
+  <div class="topbar">
+    <div>
+      <h1>Lançamento de Verbas · Prefeitura</h1>
+      <div class="sub">Verbas — Prefeitura — busca automática de matrícula e cálculo de proporções</div>
+    </div>
+    <div class="comp-badge" id="storageBadge" style="font-size:11.5px;">Verificando armazenamento...</div>
+    <div class="comp-badge" id="prazoBadge" style="font-size:11.5px;display:none;cursor:pointer;" title="Datas da folha desta competência"></div>
+    <div class="comp-badge" style="display:flex;align-items:center;gap:8px;padding:5px 12px 5px 14px;cursor:pointer;" data-tab="competencias" id="compBadgeBtn">
+      <span>📁</span>
+      <span id="compBadgeLabel">Competência</span>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-tab="competencias">📁 Competências</div>
+    <div class="tab" data-tab="verbas">Lançamento de Verbas</div>
+    <div class="tab" data-tab="notas">📝 Anotações</div>
+    <div class="tab" data-tab="basedados">Base de Servidores</div>
+    <div class="tab" data-tab="rga">📊 Reajustes (RGA)</div>
+    <div class="tab" data-tab="resumo">Resumo &amp; Exportar</div>
+  </div>
+  <div class="main" id="main"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+
+const DATA = {
+  srv: [{"m":"1001-1","n":"SERVIDOR FICTICIO UM - 1","s":"Trabalhando"},{"m":"1002-1","n":"SERVIDOR FICTICIO DOIS - 1","s":"Trabalhando"},{"m":"1003-1","n":"SERVIDOR FICTICIO TRES - 1","s":"Afastado"}],
+  srvfnd: [{"m":"2001-1","n":"FUNDACAO FICTICIA UM","s":"Trabalhando"}],
+  codigos: [{"codigo": "5658", "nome": "Horas Extras 100%", "descricao": "Horas trabalhadas em domingos, feriados ou pontos facultativos."}, {"codigo": "5659", "nome": "Horas Extras 80%", "descricao": "Horas que excedem a jornada normal, incluindo sábados."}, {"codigo": "1221", "nome": "Diferença de Gratificação – LC 426/2023", "descricao": "Utilizado para gratificações encaminhadas fora do período de lançamento.\n\nÉ obrigatório observar afastamentos e férias do servidor para realizar a proporção correta antes do lançamento."}, {"codigo": "5657", "nome": "Adicional Noturno", "descricao": "Pago para trabalho entre 22h e 5h. No SAMU, multiplicar nº de plantões por 7."}, {"codigo": "321", "nome": "Horas Extra", "descricao": "O lançamento refere-se ao valor total.  \n\nCálculo:\n(Salário) ÷ (Carga horária mensal) = Valor da hora × Quantidade de horas realizadas × (80% ou 100%).\n\nHoras fracionadas: converter minutos para formato centesimal:Minutos ÷ 60.Ex.: 12:45 → 45 ÷ 60 = 0,75 → 12,75 (valor usado no cálculo)."}, {"codigo": "5660", "nome": "Sobreaviso", "descricao": "Horas em que o servidor permanece à disposição para possível chamado."}, {"codigo": "303", "nome": "Insalubridade", "descricao": "Quando o requerimento for no mesmo mês da admissão:\n1. Salário × percentual (ex.: 25%).\n2. Valor encontrado ÷ 30 (dias fixos do cálculo).\n3. Resultado × dias corridos a partir da admissão (contando o dia da admissão).\n\nPagamento retroativo:\n– Identificar faltas injustificadas.\n– Separar valores por "}, {"codigo": "1132", "nome": "NavegantesPrev", "descricao": "Gratificação por participação/presença em reuniões. Lançar apenas UFM."}, {"codigo": "573", "nome": "Auxiliar de Tributos", "descricao": "Em caso de férias, a pontuação deve ser proporcionada.\nCálculo:\n1. Apurar a diferença entre o valor pago nas férias e o valor devido na competência.\n2. Valor da pontuação máxima (R$ 6.105,92) ÷ Pontuação máxima = Percentual de lançamento.\n3. Valor da diferença ÷ Percentual de lançamento = Quantidade"}, {"codigo": "596", "nome": "Gratificação SAMU", "descricao": "Gratificação específica para servidores do SAMU. Lançar percentual."}, {"codigo": "2206", "nome": "Diferença de Incentivo Variável de Gratificação por Desempenho – Previne (Retroativo)", "descricao": "Utilizado para lançamento retroativo da diferença do incentivo variável de gratificação por desempenho – Previne."}, {"codigo": "573", "nome": "Gratificação de Fiscais e Auxiliares de Tributos", "descricao": "Adicional de produtividade conforme Lei nº 3243/2017. Pontuação máxima mensal: 2.500 pontos. Necessária análise prévia de afastamentos, férias ou auxílio-doença."}, {"codigo": "49", "nome": "Sindicato", "descricao": "Lançamento com competência final 12/2999 e parcela valor 0. Para desfiliação, excluir competência atual e posterior."}, {"codigo": "5664", "nome": "Gratificação 426", "descricao": "Gratificação de Fiscal de Contrato, Comissão ou Coordenação, conforme Lei Complementar nº 426/2023 e Decreto nº 391/2023. Exige documentação específica."}, {"codigo": "3345", "nome": "Devolução Diária Maior", "descricao": "Devolução de valores. Verificar requerimento, valor, forma e número de parcelas do desconto."}, {"codigo": "5748", "nome": "Gratificação Vacinadoras", "descricao": "Gratificação para vacinadoras. Valor 2025: R$ 548,58. Em férias, valor proporcional aos dias trabalhados."}, {"codigo": "5662", "nome": "Previne Brasil", "descricao": "Incentivo da Atenção Primária à Saúde (APS). Lançamento realizado via importação."}, {"codigo": "665", "nome": "Honorários de Sucumbência", "descricao": "Valor pago ao advogado da parte vencedora pela parte perdedora."}, {"codigo": "382", "nome": "Assiduidade", "descricao": "Calculado com base no salário-base e frequência do servidor no mês."}, {"codigo": "21", "nome": "Periculosidade", "descricao": "30% do salário base. Parcela infinita (12/2999). Percentual = 0. Não inserir observações."}, {"codigo": "289", "nome": "Insalubridade", "descricao": "Adicional por exposição a agentes nocivos à saúde. Competência final 12/2999. Lançar percentual."}, {"codigo": "5663", "nome": "Aulas Excedentes", "descricao": "Aulas Excedentes são as aulas ministradas pelo professor além da sua carga horária regular"}, {"codigo": "552", "nome": "ABONO DE PERMANÊNCIA", "descricao": ""}],
+  bolsas: [],
+  bolsasfnd: [],
+  rga: [
+    {ano: 2024, percentual: 4.62},
+    {ano: 2025, percentual: 4.87},
+    {ano: 2026, percentual: 6.82}
+  ],
+  rgaBase: [200, 300, 400, 600, 800, 1000, 1200, 1500, 1600, 2000, 3000]
+};
+
+</script>
+<script>
+// ===== camada de armazenamento: banco de dados compartilhado (Supabase) =====
+const SB_URL = 'https://llvwhdsqmeukpwzbcrlw.supabase.co';
+const SB_KEY = 'sb_publishable_QEMEUJ7dskr5oiCjXguhzA_iFkd8JLp';
+const sb = supabase.createClient(SB_URL, SB_KEY);
+let STORAGE_MODE = 'db', PERFIL = null, EH_ADMIN = false, PODE_EDITAR = false;
+const POR_LINHA = k => k.startsWith('lancamentos:') || ['base:srv:custom','base:srvfnd:custom','roster:bolsas','roster:bolsasfnd'].includes(k);
+const SNAP = {};
+const idDe = (k,o) => String(k.startsWith('base:') ? o.m : o.id);
+const ordem = id => { const m = /^[a-z]\d+_(\d+)/.exec(id); return m ? Number(m[1]) : 0; };
+const lotes = (a,n) => { const r=[]; for(let i=0;i<a.length;i+=n) r.push(a.slice(i,i+n)); return r; };
+window.storage = {
+  async get(key){
+    if(!POR_LINHA(key)){
+      const {data,error} = await sb.from('registros').select('dados').eq('colecao',key).eq('id','_').maybeSingle();
+      if(error) throw error;
+      return data ? {key, value: JSON.stringify(data.dados), shared:true} : null;
+    }
+    let rows = [];
+    for(let i=0;;i+=1000){
+      const {data,error} = await sb.from('registros').select('id,dados').eq('colecao',key).order('id').range(i,i+999);
+      if(error) throw error;
+      rows = rows.concat(data);
+      if(data.length<1000) break;
+    }
+    SNAP[key] = new Map(rows.map(r=>[r.id, JSON.stringify(r.dados)]));
+    if(!rows.length) return null;
+    if(key.startsWith('lancamentos:')) rows.sort((a,b)=>ordem(a.id)-ordem(b.id));
+    return {key, value: JSON.stringify(rows.map(r=>r.dados)), shared:true};
+  },
+  async set(key, value){
+    if(!PODE_EDITAR) throw new Error('Perfil somente consulta');
+    const dados = JSON.parse(value);
+    if(!POR_LINHA(key)){
+      const {error} = await sb.from('registros').upsert({colecao:key,id:'_',dados});
+      if(error) throw error;
+      return {key, value, shared:true};
+    }
+    const snap = SNAP[key] || new Map(), novo = new Map();
+    dados.forEach(o=>{ let id=idDe(key,o), n=1; const b=id; while(novo.has(id)) id=b+'#'+(++n); novo.set(id,o); });
+    const up=[], del=[];
+    for(const [id,o] of novo) if(snap.get(id)!==JSON.stringify(o)) up.push({colecao:key,id,dados:o});
+    for(const id of snap.keys()) if(!novo.has(id)) del.push(id);
+    for(const l of lotes(up,500)){ const {error}=await sb.from('registros').upsert(l); if(error) throw error; }
+    for(const l of lotes(del,100)){ const {error}=await sb.from('registros').delete().eq('colecao',key).in('id',l); if(error) throw error; }
+    SNAP[key] = new Map([...novo].map(([id,o])=>[id,JSON.stringify(o)]));
+    return {key, value, shared:true};
+  },
+  async delete(key){ if(!PODE_EDITAR) throw new Error('Perfil somente consulta'); await sb.from('registros').delete().eq('colecao',key); return {key,deleted:true}; },
+  async list(){ return {keys:[]}; }
+};
+
+// ===== login, perfil e painel de acessos =====
+const css = document.createElement('style');
+css.textContent = `
+body.leitura .del-btn, body.leitura [id$="_add"], body.leitura [id$="_clear"], body.leitura [id*="_paste_"],
+body.leitura [data-toggleconf], body.leitura [data-togglelanc], body.leitura [data-editlk], body.leitura [data-editlid],
+body.leitura [data-editid], body.leitura [data-editrk], body.leitura [data-editsrvmanual], body.leitura [data-delsrvmanual],
+body.leitura [data-editrga], body.leitura [data-delrga], body.leitura [data-editcod], body.leitura [data-delcod], body.leitura button[data-id],
+body.leitura #reset_all, body.leitura #marcar_importado, body.leitura #datas_salvar, body.leitura #datas_limpar, body.leitura #comp_new_btn,
+body.leitura #rga_base_save, body.leitura #notas_carimbo, body.leitura #confirm_srv, body.leitura #confirm_roster { display:none !important; }
+#loginBox{position:fixed;inset:0;background:rgba(15,23,42,.92);z-index:9999;display:flex;align-items:center;justify-content:center;font-family:inherit}
+#loginBox form{background:#fff;color:#111;padding:26px;border-radius:12px;width:min(340px,92vw);display:flex;flex-direction:column;gap:10px}
+#loginBox input,#painelAcessos input,#painelAcessos select{padding:8px;border:1px solid #bbb;border-radius:6px;font:inherit}
+#painelAcessos{border:0;border-radius:12px;padding:20px;width:min(520px,94vw)}
+#painelAcessos h3{margin:14px 0 6px} #painelAcessos .l{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}`;
+document.head.appendChild(css);
+
+function telaLogin(aviso, semPerfil){
+  document.getElementById('loginBox')?.remove();
+  const d = document.createElement('div'); d.id='loginBox';
+  d.innerHTML = `<form><h2 style="margin:0">Lançamento de Verbas</h2>
+    <div style="font-size:13px;color:#555">Acesso restrito à equipe autorizada.</div>
+    ${semPerfil?'':'<input type="email" id="lg_email" placeholder="E-mail" required><input type="password" id="lg_senha" placeholder="Senha" required>'}
+    <div id="lg_msg" style="color:#b00020;font-size:13px;min-height:16px"></div>
+    <button class="btn btn-primary" type="submit">${semPerfil?'Sair':'Entrar'}</button></form>`;
+  document.body.appendChild(d);
+  d.querySelector('#lg_msg').textContent = aviso || '';
+  d.querySelector('form').addEventListener('submit', async ev=>{
+    ev.preventDefault();
+    if(semPerfil){ await sb.auth.signOut(); return telaLogin(); }
+    const {error} = await sb.auth.signInWithPassword({email:d.querySelector('#lg_email').value.trim(), password:d.querySelector('#lg_senha').value});
+    if(error) d.querySelector('#lg_msg').textContent = 'E-mail ou senha incorretos.';
+    else { d.remove(); iniciar(); }
+  });
+}
+
+function barraUsuario(){
+  const tb = document.querySelector('.topbar'); const b = document.createElement('div');
+  b.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap';
+  b.innerHTML = `<span class="comp-badge" style="font-size:11.5px"></span>
+    <button class="btn btn-ghost btn-sm" id="u_atualizar">↻ Atualizar</button>
+    ${EH_ADMIN?'<button class="btn btn-ghost btn-sm" id="u_acessos">⚙ Acessos</button>':''}
+    <button class="btn btn-ghost btn-sm" id="u_sair">Sair</button>`;
+  b.firstChild.textContent = PERFIL.nome + (PODE_EDITAR ? ' · edição' : ' · somente consulta');
+  tb.appendChild(b);
+  b.querySelector('#u_atualizar').onclick = ()=>location.reload();
+  b.querySelector('#u_sair').onclick = async()=>{ await sb.auth.signOut(); location.reload(); };
+  if(EH_ADMIN) b.querySelector('#u_acessos').onclick = painelAcessos;
+}
+
+async function painelAcessos(){
+  let d = document.getElementById('painelAcessos'); d?.remove();
+  d = document.createElement('dialog'); d.id='painelAcessos';
+  d.innerHTML = `<h2 style="margin:0">Acessos e substituições</h2>
+   <h3>1. Liberar um colega</h3>
+   <div style="font-size:12.5px;color:#555">Primeiro crie o login dele no Supabase (Authentication → Users → Add user, marcando "Auto Confirm User"). Depois informe aqui o mesmo e-mail.</div>
+   <div class="l"><input id="p_email" placeholder="e-mail do colega"><input id="p_nome" placeholder="nome"><button class="btn btn-primary btn-sm" id="p_liberar">Liberar</button></div>
+   <h3>2. Substituição (permite lançar no período)</h3>
+   <div class="l"><select id="p_user"></select><input type="date" id="p_ini"><input type="date" id="p_fim"><button class="btn btn-primary btn-sm" id="p_subs">Salvar</button></div>
+   <div id="p_lista"></div>
+   <h3>3. Importar dados</h3>
+   <div style="font-size:12.5px;color:#555">Aceita o arquivo de backup (.json) gerado pelo console ou a base inicial.</div>
+   <div class="l"><input type="file" id="p_arq" accept=".json"></div>
+   <div id="p_msg" style="font-size:13px;margin-top:8px"></div>
+   <div class="l" style="justify-content:flex-end"><button class="btn btn-ghost" id="p_fechar">Fechar</button></div>`;
+  document.body.appendChild(d); d.showModal();
+  const msg = t => d.querySelector('#p_msg').textContent = t;
+  d.querySelector('#p_fechar').onclick = ()=>d.close();
+  async function recarregar(){
+    const {data:ps} = await sb.from('perfis').select('user_id,nome,admin').order('nome');
+    const sel = d.querySelector('#p_user'); sel.innerHTML='';
+    (ps||[]).filter(p=>!p.admin).forEach(p=>sel.add(new Option(p.nome, p.user_id)));
+    const nomes = Object.fromEntries((ps||[]).map(p=>[p.user_id,p.nome]));
+    const {data:ss} = await sb.from('substituicoes').select('id,user_id,inicio,fim').order('inicio',{ascending:false});
+    const box = d.querySelector('#p_lista'); box.innerHTML='';
+    (ss||[]).forEach(s=>{
+      const r = document.createElement('div'); r.className='l';
+      r.append(`${nomes[s.user_id]||'?'}: ${s.inicio.split('-').reverse().join('/')} a ${s.fim.split('-').reverse().join('/')} `);
+      const x = document.createElement('button'); x.className='btn btn-danger btn-sm'; x.textContent='Remover';
+      x.onclick = async()=>{ await sb.from('substituicoes').delete().eq('id',s.id); recarregar(); };
+      r.append(x); box.append(r);
+    });
+  }
+  d.querySelector('#p_liberar').onclick = async()=>{
+    const {error} = await sb.rpc('liberar_acesso',{p_email:d.querySelector('#p_email').value.trim(), p_nome:d.querySelector('#p_nome').value.trim()});
+    msg(error ? error.message : 'Acesso liberado (somente consulta).'); recarregar();
+  };
+  d.querySelector('#p_subs').onclick = async()=>{
+    const u=d.querySelector('#p_user').value, i=d.querySelector('#p_ini').value, f=d.querySelector('#p_fim').value;
+    if(!u||!i||!f) return msg('Escolha o colega e as duas datas.');
+    const {error} = await sb.from('substituicoes').insert({user_id:u,inicio:i,fim:f});
+    msg(error ? error.message : 'Substituição salva.'); recarregar();
+  };
+  d.querySelector('#p_arq').onchange = async ev=>{
+    try{
+      const obj = JSON.parse(await ev.target.files[0].text()); let n=0;
+      for(const [k,v] of Object.entries(obj)){ await window.storage.set(k.replace(/^lv_/,''), v); n++; msg(`Importando… ${n}`); }
+      msg(`Importação concluída (${n} itens). Atualize a página.`);
+    }catch(e){ msg('Erro na importação: '+e.message); }
+  };
+  recarregar();
+}
+
+async function iniciar(){
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session) return telaLogin();
+  const {data:perfil} = await sb.from('perfis').select('nome,admin').eq('user_id',session.user.id).maybeSingle();
+  if(!perfil) return telaLogin('Seu usuário ainda não foi liberado. Fale com o administrador.', true);
+  PERFIL = perfil; EH_ADMIN = perfil.admin;
+  const {data:pe} = await sb.rpc('pode_editar'); PODE_EDITAR = !!pe;
+  document.body.classList.toggle('leitura', !PODE_EDITAR);
+  barraUsuario(); loadAll();
+}
+
+// ===== estado =====
+const LANC_KEYS = ['verbas','fundacoes','bolsas','bolsasfnd'];
+let CURRENT_COMP = '2026-07'; // AAAA-MM
+
+function keyFor(base){
+  return `lancamentos:${base}:${CURRENT_COMP}`;
+}
+const STORAGE_KEYS = {
+  baseSrv: 'base:srv:custom',
+  baseSrvFnd: 'base:srvfnd:custom',
+  baseMeta: 'base:meta',
+  rosterBolsas: 'roster:bolsas',
+  rosterBolsasFnd: 'roster:bolsasfnd',
+  rosterSeeded: 'roster:seeded',
+  compList: 'competencias:lista',
+  codigosCustom: 'codigos:custom',
+  rga: 'rga:lista',
+  rgaBase: 'rga:base',
+  compDatas: 'competencias:datas'
+};
+function notasKey(comp){ return `notas:${comp||CURRENT_COMP}`; }
+
+// ===== datas da folha por competência: { 'AAAA-MM': {fechamento:'AAAA-MM-DD', prazo:'AAAA-MM-DD', aviso:3} } =====
+let COMP_DATAS = {};
+// ===== anotações por competência: { 'AAAA-MM': {texto, atualizadoEm} } =====
+let NOTAS = {};
+// ===== modo avulso (lançamento manual fora da base, ex.: fundações) =====
+let AVULSO_MODE = { verbas: false, fundacoes: false };
+let AVULSO_BUSCA = { verbas: '', fundacoes: '' };
+let COMP_LIST = []; // lista de competências já usadas ("pastas"), ex.: ['2026-07','2026-06']
+let STATE = {
+  verbas: [], fundacoes: [], bolsas: [], bolsasfnd: [],
+  rosterBolsas: [], rosterBolsasFnd: []
+};
+let BASE_META = { srv: null, srvfnd: null }; // {count, date}
+let activeTab = 'competencias';
+let seq = 1;
+let FILTERS = {
+  verbas: { data:'', verba:'', protocolo:'', nome:'', status:'', inconsistente:false, conferencia:'' },
+  fundacoes: { data:'', verba:'', protocolo:'', nome:'', status:'', inconsistente:false, conferencia:'' }
+};
+let lastDupId = null; // id of row most recently updated via merge, for highlight
+
+// ===== Lançamento multi-servidor (mesma verba/tipo/protocolo para vários servidores) =====
+let MULTI_MODE = { verbas: false, fundacoes: false };
+let MULTI = { verbas: [], fundacoes: [] }; // cada item: {m, n, s, valor, referencia}
+
+function multiRowsHTML(key){
+  const list = MULTI[key];
+  const tipoEl = document.getElementById(key+'_tipo');
+  const isRef = tipoEl ? tipoEl.value === 'referencia' : false;
+  if(list.length === 0){
+    return `<div class="hint">Nenhum servidor adicionado ainda. Busque acima e clique para adicionar.</div>`;
+  }
+  return `<table><thead><tr><th>Matrícula</th><th>Nome</th><th>${isRef?'Referência':'Valor (R$)'}</th><th></th></tr></thead><tbody>
+    ${list.map((it,i)=>`
+      <tr>
+        <td class="mono">${it.m}</td>
+        <td>${it.n}</td>
+        <td>${isRef
+          ? `<input type="text" data-multi-i="${i}" data-multi-field="referencia" value="${it.referencia||''}" placeholder="Ex.: 12,75" style="width:100%;">`
+          : `<input type="number" step="0.01" data-multi-i="${i}" data-multi-field="valor" value="${it.valor||''}" placeholder="0,00" style="width:100%;">`}
+        </td>
+        <td><button type="button" class="btn btn-ghost btn-sm" data-multi-remove="${i}">Remover</button></td>
+      </tr>`).join('')}
+  </tbody></table>`;
+}
+
+function compLabel(comp){
+  const [y,m] = comp.split('-');
+  const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  return `${meses[parseInt(m,10)-1]} / ${y}`;
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function showDupModal({nome, verbaLabel, oldDisplay, newDisplay, protocoloAntigo, protocoloNovo}){
+  return new Promise(resolve=>{
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+      <div class="modal-box">
+        <h3>Lançamento duplicado</h3>
+        <p>
+          <b>${nome}</b> já possui lançamento para a verba <b>${verbaLabel}</b> nesta competência
+          (protocolo ${protocoloAntigo || '—'}, ${oldDisplay}).<br><br>
+          Novo lançamento: protocolo ${protocoloNovo || '—'}, ${newDisplay}.<br><br>
+          Deseja somar/combinar com o lançamento existente, ou cancelar este lançamento?
+        </p>
+        <div class="row-actions">
+          <button class="btn btn-danger btn-sm" data-choice="cancel">Cancelar lançamento</button>
+          <button class="btn btn-primary btn-sm" data-choice="sum">Somar ao existente</button>
+        </div>
+      </div>`;
+    overlay.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button[data-choice]');
+      if(!btn){ if(e.target===overlay){ resolve('cancel'); overlay.remove(); } return; }
+      resolve(btn.dataset.choice);
+      overlay.remove();
+    });
+    document.body.appendChild(overlay);
+  });
+}
+
+function makeDataStr(){
+  const hoje = new Date();
+  return `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}-${String(hoje.getDate()).padStart(2,'0')}`;
+}
+
+function displayValorRef(tipo, valor, referencia){
+  return tipo === 'referencia' ? `referência ${referencia}` : `valor R$ ${fmtMoney(valor)}`;
+}
+
+async function addLancamentoEntry(key, entry, interactive){
+  entry.data = makeDataStr();
+  entry.importado = false; entry.importadoEm = null;
+  const existente = STATE[key].find(r =>
+    !!r.avulso === !!entry.avulso &&
+    r.matricula === entry.matricula &&
+    (r.contrato||'') === (entry.contrato||'') &&
+    r.verbaCodigo === entry.verbaCodigo
+  );
+
+  if(existente){
+    if(interactive){
+      const escolha = await showDupModal({
+        nome: entry.nome,
+        verbaLabel: `${entry.verbaCodigo} — ${entry.verbaNome||''}`,
+        oldDisplay: displayValorRef(existente.tipo, existente.valor, existente.referencia),
+        newDisplay: displayValorRef(entry.tipo, entry.valor, entry.referencia),
+        protocoloAntigo: existente.protocolo,
+        protocoloNovo: entry.protocolo
+      });
+      if(escolha === 'cancel') return {status:'cancelled'};
+    }
+    if(existente.tipo === 'referencia' || entry.tipo === 'referencia'){
+      existente.tipo = 'referencia';
+      const oldRef = existente.tipo==='referencia' ? existente.referencia : existente.valor;
+      existente.referencia = [existente.referencia, entry.tipo==='referencia' ? entry.referencia : null].filter(Boolean).join(' + ') || oldRef;
+      existente.valor = 0;
+    } else {
+      existente.valor = Number(existente.valor||0) + Number(entry.valor||0);
+    }
+    existente.protocolo = [existente.protocolo, entry.protocolo].filter(Boolean).join(', ');
+    existente.data = entry.data;
+    existente.importado = false; existente.importadoEm = null; // qualquer alteração volta a pendente
+    existente.conferido = false; // qualquer alteração precisa ser reconferida
+    lastDupId = existente.id;
+    await persist(key);
+    return {status:'merged', id: existente.id};
+  }
+
+  lastDupId = null;
+  const rec = {id:'r'+(seq++)+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,5), conferido:false, ...entry};
+  STATE[key].push(rec);
+  await persist(key);
+  return {status:'added', id: rec.id};
+}
+
+function splitMat(m){
+  const parts = String(m).split(/[-\/]/);
+  if(parts.length >= 2){
+    const contratoRaw = parts.slice(1).join('-').trim();
+    // remove zeros à esquerda do contrato (ex.: "01" -> "1"), preservando "0" caso seja só zero
+    const contrato = contratoRaw.replace(/^0+(?=\d)/, '');
+    return { matricula: parts[0].trim(), contrato };
+  }
+  return { matricula: m, contrato: '' };
+}
+
+// remove o sufixo "- 12" (número de contrato) que vem colado ao nome nas bases importadas
+function cleanName(n){
+  return String(n||'').replace(/\s*-\s*\d+\s*$/, '').trim();
+}
+
+function fmtMoney(v){
+  const n = Number(v)||0;
+  return n.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function fmtDateBR(ymd){
+  if(!ymd) return '—';
+  const [y,m,d] = ymd.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function fmtDate(iso){
+  if(!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+
+function capForNivel(nivel){
+  const n = (nivel||'').toLowerCase();
+  if(n.includes('mestrado') || n.includes('doutorado')) return 350;
+  return 200;
+}
+function calcReembolso(nivel, pago){
+  const cap = capForNivel(nivel);
+  const setenta = (Number(pago)||0) * 0.7;
+  return Math.min(setenta, cap);
+}
+
+async function loadLancamentos(){
+  for(const key of LANC_KEYS){
+    try{
+      const res = await window.storage.get(keyFor(key), false);
+      STATE[key] = res && res.value ? JSON.parse(res.value) : [];
+    }catch(e){ STATE[key] = []; }
+  }
+}
+
+async function loadAll(){
+  await loadLancamentos();
+  try{
+    const res = await window.storage.get(STORAGE_KEYS.baseSrv, false);
+    if(res && res.value) DATA.srv = JSON.parse(res.value);
+  }catch(e){}
+  try{
+    const res = await window.storage.get(STORAGE_KEYS.baseMeta, false);
+    if(res && res.value) BASE_META = JSON.parse(res.value);
+  }catch(e){}
+  try{
+    const res = await window.storage.get(STORAGE_KEYS.codigosCustom, false);
+    if(res && res.value) DATA.codigos = JSON.parse(res.value);
+  }catch(e){}
+  try{
+    const res = await window.storage.get(STORAGE_KEYS.rga, false);
+    if(res && res.value) DATA.rga = JSON.parse(res.value);
+  }catch(e){}
+  try{
+    const res = await window.storage.get(STORAGE_KEYS.rgaBase, false);
+    if(res && res.value) DATA.rgaBase = JSON.parse(res.value);
+  }catch(e){}
+  // migração: versões anteriores salvavam RGA e valores base na mesma chave "undefined"
+  try{
+    const legacy = await window.storage.get('undefined', false);
+    if(legacy && legacy.value){
+      const arr = JSON.parse(legacy.value);
+      if(Array.isArray(arr) && arr.length){
+        if(typeof arr[0] === 'object' && arr[0] && 'ano' in arr[0]){
+          const r = await window.storage.get(STORAGE_KEYS.rga, false);
+          if(!(r && r.value)){ DATA.rga = arr; await window.storage.set(STORAGE_KEYS.rga, JSON.stringify(arr), false); }
+        } else if(typeof arr[0] === 'number'){
+          const r = await window.storage.get(STORAGE_KEYS.rgaBase, false);
+          if(!(r && r.value)){ DATA.rgaBase = arr; await window.storage.set(STORAGE_KEYS.rgaBase, JSON.stringify(arr), false); }
+        }
+      }
+    }
+  }catch(e){}
+  try{
+    const res = await window.storage.get(STORAGE_KEYS.compDatas, false);
+    COMP_DATAS = res && res.value ? JSON.parse(res.value) : {};
+  }catch(e){ COMP_DATAS = {}; }
+  try{
+    const res = await window.storage.get(STORAGE_KEYS.compList, false);
+    COMP_LIST = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){ COMP_LIST = []; }
+  if(!COMP_LIST.includes(CURRENT_COMP)){
+    COMP_LIST.push(CURRENT_COMP);
+    await persistCompList();
+  }
+  for(const c of COMP_LIST){ await loadNotas(c); }
+
+  render();
+  showStorageBadge();
+  avisoPrazoAoAbrir();
+}
+
+async function persist(key){
+  try{
+    const storeKey = LANC_KEYS.includes(key) ? keyFor(key) : STORAGE_KEYS[key];
+    if(!storeKey) return;
+    await window.storage.set(storeKey, JSON.stringify(STATE[key]), false);
+  }catch(e){
+    console.error('storage error', e);
+    toast('Não foi possível salvar. Tente novamente.');
+  }
+}
+
+function showStorageBadge(){
+  const el = document.getElementById('storageBadge');
+  if(!el) return;
+  if(STORAGE_MODE === 'db'){ el.textContent = '☁️ Banco compartilhado'; el.title = 'Os dados ficam num banco de dados seguro, compartilhado com a equipe autorizada.'; } else if(STORAGE_MODE === 'local'){
+    el.textContent = '💾 Salvando neste navegador';
+    el.title = 'Os dados ficam salvos no localStorage deste navegador, neste dispositivo — não são compartilhados com outros colegas nem outros navegadores. Não apague os dados de navegação deste site e evite abrir em aba anônima.';
+  } else {
+    el.textContent = '☁️ Salvando via Claude';
+    el.title = 'Os dados são salvos pela API de armazenamento do Claude.';
+  }
+}
+
+async function loadNotas(comp){
+  try{
+    const res = await window.storage.get(notasKey(comp), false);
+    NOTAS[comp] = res && res.value ? JSON.parse(res.value) : { texto:'', atualizadoEm:null };
+  }catch(e){ NOTAS[comp] = { texto:'', atualizadoEm:null }; }
+}
+async function persistNotas(comp){
+  try{
+    await window.storage.set(notasKey(comp), JSON.stringify(NOTAS[comp]||{texto:'',atualizadoEm:null}), false);
+    return true;
+  }catch(e){ console.error('persistNotas error', e); toast('Não foi possível salvar as anotações.'); return false; }
+}
+async function persistCompDatas(){
+  try{
+    await window.storage.set(STORAGE_KEYS.compDatas, JSON.stringify(COMP_DATAS), false);
+  }catch(e){ console.error('persistCompDatas error', e); toast('Não foi possível salvar as datas.'); }
+}
+
+// ===== cálculo de prazos =====
+function diasAte(ymd){
+  if(!ymd) return null;
+  const [y,m,d] = ymd.split('-').map(Number);
+  const hoje = new Date();
+  const a = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  const b = Date.UTC(y, m-1, d);
+  return Math.round((b - a) / 86400000);
+}
+function diaSemana(ymd){
+  if(!ymd) return '';
+  const [y,m,d] = ymd.split('-').map(Number);
+  return ['dom','seg','ter','qua','qui','sex','sáb'][new Date(y, m-1, d).getDay()];
+}
+function textoDias(n){
+  if(n === 0) return 'hoje';
+  if(n === 1) return 'amanhã';
+  if(n === -1) return 'ontem';
+  return n > 0 ? `em ${n} dias` : `há ${Math.abs(n)} dias`;
+}
+// devolve {nivel:'none'|'info'|'warn'|'danger', titulo, texto, curto}
+function statusPrazo(comp){
+  const d = COMP_DATAS[comp || CURRENT_COMP] || {};
+  const aviso = Number.isFinite(Number(d.aviso)) && d.aviso !== '' ? Number(d.aviso) : 3;
+  if(!d.prazo && !d.fechamento) return { nivel:'none' };
+  const dp = diasAte(d.prazo);
+  const df = diasAte(d.fechamento);
+  const fmtP = d.prazo ? `${fmtDateBR(d.prazo)} (${diaSemana(d.prazo)})` : '';
+  const fmtF = d.fechamento ? `${fmtDateBR(d.fechamento)} (${diaSemana(d.fechamento)})` : '';
+  const linhaF = d.fechamento ? `Fechamento da folha: <b>${fmtF}</b> — ${textoDias(df)}.` : '';
+  if(df !== null && df < 0){
+    return { nivel:'danger', titulo:'Folha já fechada',
+      texto:`A folha desta competência foi fechada em <b>${fmtF}</b>. Lançamentos feitos agora provavelmente ficarão para a próxima competência.`,
+      curto:`Folha fechada em ${fmtDateBR(d.fechamento)}` };
+  }
+  if(dp !== null && dp < 0){
+    return { nivel:'danger', titulo:'Prazo de lançamentos encerrado',
+      texto:`O prazo para lançamentos terminou em <b>${fmtP}</b> (${textoDias(dp)}). ${linhaF}`,
+      curto:`Prazo encerrado (${fmtDateBR(d.prazo)})` };
+  }
+  if(dp !== null && dp <= aviso){
+    return { nivel:'warn', titulo: dp===0 ? 'Prazo de lançamentos termina hoje' : 'Prazo de lançamentos próximo',
+      texto:`Lançamentos devem ser feitos até <b>${fmtP}</b> — ${textoDias(dp)}. ${linhaF}`,
+      curto: dp===0 ? 'Prazo: hoje' : `Prazo ${textoDias(dp)} (${fmtDateBR(d.prazo)})` };
+  }
+  if(dp === null && df !== null && df <= aviso){
+    return { nivel:'warn', titulo: df===0 ? 'Folha fecha hoje' : 'Fechamento da folha próximo',
+      texto: linhaF, curto: df===0 ? 'Fechamento: hoje' : `Fechamento ${textoDias(df)}` };
+  }
+  return { nivel:'info', titulo:'Datas da folha',
+    texto: [d.prazo ? `Lançamentos até <b>${fmtP}</b> — ${textoDias(dp)}.` : '', linhaF].filter(Boolean).join(' '),
+    curto: d.prazo ? `Prazo: ${fmtDateBR(d.prazo)}` : `Fechamento: ${fmtDateBR(d.fechamento)}` };
+}
+function prazoBannerHTML(){
+  const st = statusPrazo(CURRENT_COMP);
+  if(st.nivel === 'none'){
+    return `<div class="prazo-banner info"><span class="ico">📅</span>
+      <div>Nenhuma data de fechamento/prazo definida para <b>${compLabel(CURRENT_COMP)}</b>.</div>
+      <button class="btn btn-ghost btn-sm acao" data-goto-datas="1">Definir datas</button></div>`;
+  }
+  const ico = st.nivel==='danger' ? '⛔' : st.nivel==='warn' ? '⏰' : '📅';
+  return `<div class="prazo-banner ${st.nivel}"><span class="ico">${ico}</span>
+    <div><b>${st.titulo}</b> · ${compLabel(CURRENT_COMP)}<br>${st.texto}</div>
+    <button class="btn btn-ghost btn-sm acao" data-goto-datas="1">Alterar datas</button></div>`;
+}
+function updatePrazoBadge(){
+  const el = document.getElementById('prazoBadge');
+  if(!el) return;
+  const st = statusPrazo(CURRENT_COMP);
+  el.classList.remove('prazo-warn','prazo-danger');
+  if(st.nivel === 'none'){ el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.textContent = (st.nivel==='danger' ? '⛔ ' : st.nivel==='warn' ? '⏰ ' : '📅 ') + st.curto;
+  if(st.nivel==='warn') el.classList.add('prazo-warn');
+  if(st.nivel==='danger') el.classList.add('prazo-danger');
+}
+
+async function persistCompList(){
+  try{
+    await window.storage.set(STORAGE_KEYS.compList, JSON.stringify(COMP_LIST), false);
+  }catch(e){ console.error('persistCompList error', e); }
+}
+
+async function switchCompetencia(comp){
+  CURRENT_COMP = comp;
+  if(!COMP_LIST.includes(comp)){
+    COMP_LIST.push(comp);
+    await persistCompList();
+  }
+  await loadLancamentos();
+  if(!NOTAS[comp]) await loadNotas(comp);
+  render();
+  avisoPrazoAoAbrir();
+}
+// mostra um aviso rápido ao abrir uma competência com prazo próximo ou vencido
+function avisoPrazoAoAbrir(){
+  const st = statusPrazo(CURRENT_COMP);
+  if(st.nivel === 'warn' || st.nivel === 'danger'){
+    setTimeout(()=>toast((st.nivel==='danger'?'⛔ ':'⏰ ') + st.curto), 2300);
+  }
+}
+async function persistBase(which, list){
+  if(which !== 'srv'){ return; } // fundações não é mais usado neste sistema
+  try{
+    await window.storage.set(STORAGE_KEYS.baseSrv, JSON.stringify(list), false);
+    BASE_META.srv = { count: list.length, date: new Date().toISOString() };
+    await window.storage.set(STORAGE_KEYS.baseMeta, JSON.stringify(BASE_META), false);
+  }catch(e){
+    console.error('persistBase error', e);
+    toast('Erro ao salvar a base atualizada.');
+  }
+}
+
+function attachAutocomplete(inputEl, listEl, dataset, getLabel, getSub, getStatus, onPick){
+  let hiIndex = -1;
+  let currentItems = [];
+
+  function renderList(items){
+    currentItems = items;
+    hiIndex = -1;
+    if(items.length === 0){ listEl.style.display='none'; listEl.innerHTML=''; return; }
+    listEl.innerHTML = items.slice(0,40).map((it,i)=>{
+      const sub = getSub(it) || '';
+      const st = getStatus ? getStatus(it) : '';
+      const bad = st && !/trabalhando/i.test(st);
+      return `<div class="autocomplete-item" data-i="${i}">
+        ${st ? `<span class="s ${bad?'bad':''}">${st}</span>` : ''}
+        ${cleanName(getLabel(it))}
+        <div class="m">${sub}</div>
+      </div>`;
+    }).join('');
+    listEl.style.display='block';
+  }
+
+  inputEl.addEventListener('input', ()=>{
+    const q = inputEl.value.trim().toLowerCase();
+    if(q.length < 2){ renderList([]); return; }
+    const items = dataset.filter(it =>
+      getLabel(it).toLowerCase().includes(q) ||
+      String(getSub(it)||'').toLowerCase().includes(q)
+    );
+    renderList(items);
+  });
+
+  inputEl.addEventListener('keydown', (e)=>{
+    if(listEl.style.display !== 'block') return;
+    const items = listEl.querySelectorAll('.autocomplete-item');
+    if(e.key === 'ArrowDown'){ e.preventDefault(); hiIndex = Math.min(hiIndex+1, items.length-1); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); hiIndex = Math.max(hiIndex-1, 0); }
+    else if(e.key === 'Enter'){ e.preventDefault(); if(hiIndex>=0){ pick(hiIndex); } return; }
+    else if(e.key === 'Escape'){ listEl.style.display='none'; return; }
+    else return;
+    items.forEach((el,i)=>el.classList.toggle('hi', i===hiIndex));
+    if(hiIndex>=0) items[hiIndex].scrollIntoView({block:'nearest'});
+  });
+
+  listEl.addEventListener('click', (e)=>{
+    const item = e.target.closest('.autocomplete-item');
+    if(!item) return;
+    pick(Number(item.dataset.i));
+  });
+
+  function pick(i){
+    const it = currentItems[i];
+    if(!it) return;
+    onPick(it);
+    listEl.style.display='none';
+  }
+
+  document.addEventListener('click', (e)=>{
+    if(!listEl.contains(e.target) && e.target !== inputEl) listEl.style.display='none';
+  });
+}
+
+function render(){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===activeTab));
+  const compLabelEl = document.getElementById('compBadgeLabel');
+  if(compLabelEl) compLabelEl.textContent = compLabel(CURRENT_COMP);
+  const main = document.getElementById('main');
+  main.innerHTML = renderPanel(activeTab);
+  wirePanel(activeTab);
+  updatePrazoBadge();
+}
+
+function irParaDatas(){
+  activeTab = 'competencias';
+  render();
+  const el = document.getElementById('datas_card');
+  if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); const i = document.getElementById('datas_prazo'); if(i) setTimeout(()=>i.focus(), 300); }
+}
+document.getElementById('main').addEventListener('click', (e)=>{
+  if(e.target.closest('[data-goto-datas]')) irParaDatas();
+  const gn = e.target.closest('[data-goto-notas]');
+  if(gn){ activeTab = 'notas'; render(); }
+  if(e.target.closest('[data-goto-avulsos]')){
+    activeTab = 'verbas'; render();
+    const busca = document.getElementById('verbas_av_busca') || document.getElementById('verbas_av_baixar');
+    if(busca) busca.closest('.card').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+});
+document.getElementById('prazoBadge').addEventListener('click', irParaDatas);
+
+document.getElementById('tabs').addEventListener('click', (e)=>{
+  const tab = e.target.closest('.tab');
+  if(!tab) return;
+  activeTab = tab.dataset.tab;
+  render();
+});
+
+document.getElementById('compBadgeBtn').addEventListener('click', ()=>{
+  activeTab = 'competencias';
+  render();
+});
+
+function renderPanel(tab){
+  if(tab === 'competencias') return panelCompetencias();
+  if(tab === 'verbas') return prazoBannerHTML() + panelLancamento('verbas', 'SRV — Servidores da Prefeitura', DATA.srv, 'srv');
+  if(tab === 'notas') return panelNotas();
+  if(tab === 'basedados') return panelBaseDados();
+  if(tab === 'rga') return panelRGA();
+  if(tab === 'resumo') return panelResumo();
+  return '';
+}
+
+function wirePanel(tab){
+  if(tab === 'verbas') wireLancamento('verbas', DATA.srv);
+  else if(tab === 'notas') wireNotas();
+  else if(tab === 'competencias') wireCompetencias();
+  else if(tab === 'basedados') wireBaseDados();
+  else if(tab === 'rga') wireRGA();
+  else if(tab === 'resumo') wireResumo();
+}
+
+// verifica se a matrícula/contrato do lançamento tem um servidor correspondente na base atual
+function matriculaConsistente(r){
+  if(r.avulso) return true; // lançamento avulso (fundações) não depende da base de servidores
+  const contratoNum = String(parseInt(r.contrato||'0', 10));
+  return DATA.srv.some(s=>{
+    const sm = splitMat(s.m);
+    return sm.matricula === r.matricula && String(parseInt(sm.contrato||'0', 10)) === contratoNum;
+  });
+}
+
+function applyFilters(key, rows){
+  const f = FILTERS[key];
+  return rows.filter(r=>{
+    if(f.data && r.data !== f.data) return false;
+    if(f.verba && !(`${r.verbaCodigo} ${r.verbaNome||''}`.toLowerCase().includes(f.verba.toLowerCase()))) return false;
+    if(f.protocolo && !((r.protocolo||'').toLowerCase().includes(f.protocolo.toLowerCase()))) return false;
+    if(f.nome && !((r.nome||'').toLowerCase().includes(f.nome.toLowerCase()))) return false;
+    if(f.status === 'pendente' && r.importado) return false;
+    if(f.status === 'importado' && !r.importado) return false;
+    if(f.inconsistente && matriculaConsistente(r)) return false;
+    if(f.conferencia === 'conferido' && !r.conferido) return false;
+    if(f.conferencia === 'naoconferido' && r.conferido) return false;
+    return true;
+  });
+}
+
+function panelLancamento(key, dsLabel, dataset, baseKey){
+  const allRows = STATE[key].filter(r=>!r.avulso); // avulsos ficam em quadro próprio e não vão para importação
+  const avulsos = STATE[key].filter(r=>r.avulso);
+  const rows = applyFilters(key, allRows);
+  const total = rows.filter(r=>r.tipo!=='referencia').reduce((a,r)=>a+Number(r.valor||0),0);
+  const meta = BASE_META[baseKey];
+  const f = FILTERS[key];
+  return `
+  <div class="card">
+    <h2><span class="n">1</span> Novo lançamento — ${dsLabel}</h2>
+    <div class="hint" style="margin-bottom:10px;">
+      Base com ${dataset.length} servidor(es)${meta ? ` · atualizada manualmente em ${fmtDate(meta.date)}` : ' · base original da planilha'}.
+      Vá em <b>Base de Servidores</b> para atualizar mensalmente.
+    </div>
+    <div class="mode-row">
+      <label><input type="checkbox" id="${key}_multi_toggle" ${MULTI_MODE[key]?'checked':''} ${AVULSO_MODE[key]?'disabled':''}> Lançar esta verba para vários servidores de uma vez</label>
+      <label title="Para fundações ou qualquer caso fora da base: digite matrícula, nome e verba à mão"><input type="checkbox" id="${key}_avulso_toggle" ${AVULSO_MODE[key]?'checked':''}> Lançamento avulso (fundações / fora da base)</label>
+    </div>
+    <div id="${key}_avulso_wrap" class="avulso-box" style="display:${AVULSO_MODE[key]?'':'none'};margin-bottom:4px;">
+      <div class="hint" style="margin:0 0 10px;"><span class="badge-avulso">Avulso</span> Digite os dados à mão — não precisa estar na Base de Servidores. Na verba, escolha da lista <b>ou</b> digite o código direto (ex.: <span class="mono">5658</span> ou <span class="mono">5658 — Horas Extras</span>).</div>
+      <div class="grid3">
+        <div class="field">
+          <label>Matrícula</label>
+          <input type="text" id="${key}_av_mat" placeholder="Ex.: 63412" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Contrato</label>
+          <input type="text" id="${key}_av_ctr" placeholder="Ex.: 1" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Entidade / Fundação (opcional)</label>
+          <input type="text" id="${key}_av_ent" placeholder="Ex.: CULTURA, ESPORTES..." list="${key}_av_ent_list" autocomplete="off">
+          <datalist id="${key}_av_ent_list">${entidadesAvulsas(key).map(e=>`<option value="${e}">`).join('')}</datalist>
+        </div>
+        <div class="field" style="grid-column:1/4;">
+          <label>Nome</label>
+          <input type="text" id="${key}_av_nome" placeholder="Nome completo" autocomplete="off">
+        </div>
+      </div>
+    </div>
+    <div id="${key}_single_wrap" style="display:${MULTI_MODE[key]||AVULSO_MODE[key]?'none':''}">
+      <div class="grid">
+        <div class="field" style="grid-column:1/3;">
+          <label>Nome do servidor</label>
+          <input type="text" id="${key}_nome" placeholder="Digite o nome, sem acentos, conforme cadastro..." autocomplete="off">
+          <div class="autocomplete-list" id="${key}_ac" style="display:none;"></div>
+        </div>
+        <div class="field">
+          <label>Matrícula</label>
+          <input type="text" id="${key}_mat" readonly placeholder="—">
+        </div>
+        <div class="field">
+          <label>Situação</label>
+          <input type="text" id="${key}_sit" readonly placeholder="—">
+        </div>
+      </div>
+      <div id="${key}_alert"></div>
+    </div>
+    <div id="${key}_multi_wrap" style="display:${MULTI_MODE[key]&&!AVULSO_MODE[key]?'':'none'};margin-bottom:10px;">
+      <div class="field" style="position:relative;">
+        <label>Buscar e adicionar servidores</label>
+        <input type="text" id="${key}_multi_busca" placeholder="Digite o nome, sem acentos, conforme cadastro..." autocomplete="off">
+        <div class="autocomplete-list" id="${key}_multi_ac" style="display:none;"></div>
+      </div>
+      <div id="${key}_multi_list" style="margin-top:10px;">${multiRowsHTML(key)}</div>
+    </div>
+    <div class="grid3" style="margin-top:10px;">
+      <div class="field" style="position:relative;">
+        <label>Verba / Código</label>
+        <input type="text" id="${key}_verba_busca" placeholder="Buscar código ou nome do evento..." autocomplete="off">
+        <div class="autocomplete-list" id="${key}_verba_ac" style="display:none;"></div>
+        <input type="hidden" id="${key}_verba_codigo">
+      </div>
+      <div class="field">
+        <label>Tipo de lançamento</label>
+        <select id="${key}_tipo">
+          <option value="valor">Valor (R$)</option>
+          <option value="referencia">Referência (horas/quantidade)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Protocolo</label>
+        <input type="text" id="${key}_protocolo" placeholder="Ex.: 376138/2026">
+      </div>
+    </div>
+    <div class="grid" style="margin-top:10px;display:${MULTI_MODE[key]&&!AVULSO_MODE[key]?'none':''}" id="${key}_valorref_grid">
+      <div class="field" id="${key}_valor_wrap">
+        <label>Valor (R$)</label>
+        <input type="number" step="0.01" id="${key}_valor" placeholder="0,00">
+      </div>
+      <div class="field" id="${key}_ref_wrap" style="display:none;">
+        <label>Referência</label>
+        <input type="text" id="${key}_referencia" placeholder="Ex.: 12,75 (horas) ou quantidade lançada">
+        <div class="hint">Use para Horas Extras, Sobreaviso, Adicional Noturno etc. — lançamento vai por referência, não valor em R$.</div>
+      </div>
+    </div>
+    <input type="hidden" id="${key}_editid" value="">
+    <div id="${key}_editnote" class="hint" style="display:none;margin-top:6px;"></div>
+    <div class="row-actions">
+      <button class="btn btn-ghost" id="${key}_clear">Limpar</button>
+      <button class="btn btn-primary" id="${key}_add">Adicionar lançamento</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">↧</span> Colar lançamentos de planilha (importação em lote)</h2>
+    <div class="hint" style="margin-bottom:8px;">
+      Cole aqui linhas copiadas de uma planilha (Excel), separadas por TAB, na ordem:
+      <b>Matrícula</b> · <b>Verba (código)</b> · <b>Valor ou Referência</b> · <b>Protocolo (opcional)</b>.
+      O sistema tenta localizar cada servidor pela matrícula e a verba pelo código.
+      Para fundações, marque a opção de avulso abaixo e inclua o <b>Nome</b> como 5ª coluna (opcional).
+    </div>
+    <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:10px;cursor:pointer;">
+      <input type="checkbox" id="${key}_paste_avulso"> Aceitar matrículas/verbas fora da base como <span class="badge-avulso">Avulso</span> (fundações)
+    </label>
+    <div class="field" style="max-width:280px;margin-bottom:10px;">
+      <label>Tipo de lançamento deste lote</label>
+      <select id="${key}_paste_tipo">
+        <option value="auto">Usar tipo cadastrado na verba (recomendado)</option>
+        <option value="valor">Valor (R$) — força todas as linhas</option>
+        <option value="referencia">Referência — força todas as linhas</option>
+      </select>
+      <div class="hint">"Usar tipo cadastrado na verba" lê o Tipo padrão configurado em cada verba (aba Base de Servidores → Verbas / Códigos). Só use Valor/Referência forçado se precisar ignorar esse cadastro por algum motivo pontual.</div>
+    </div>
+    <textarea id="${key}_paste" style="width:100%;min-height:90px;font-family:var(--mono);font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:10px;" placeholder="641460/1&#9;24 - 5658&#9;12,75&#9;376138/2026"></textarea>
+    <div class="row-actions">
+      <button class="btn btn-ghost btn-sm" id="${key}_paste_analyze">Analisar linhas</button>
+    </div>
+    <div id="${key}_paste_preview" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span> Lançamentos registrados (${rows.length}${rows.length!==allRows.length ? ` de ${allRows.length}` : ''})</h2>
+    <div class="filter-bar">
+      <div class="field">
+        <label>Filtrar por data</label>
+        <input type="date" id="${key}_f_data" value="${f.data}">
+      </div>
+      <div class="field">
+        <label>Filtrar por servidor</label>
+        <input type="text" id="${key}_f_nome" placeholder="Nome do servidor..." value="${f.nome}">
+      </div>
+      <div class="field">
+        <label>Filtrar por verba</label>
+        <input type="text" id="${key}_f_verba" placeholder="Código ou nome..." value="${f.verba}">
+      </div>
+      <div class="field">
+        <label>Filtrar por protocolo</label>
+        <input type="text" id="${key}_f_protocolo" placeholder="Nº do protocolo..." value="${f.protocolo}">
+      </div>
+      <div class="field">
+        <label>Filtrar por status</label>
+        <select id="${key}_f_status">
+          <option value="" ${f.status===''?'selected':''}>Todos</option>
+          <option value="pendente" ${f.status==='pendente'?'selected':''}>Pendente</option>
+          <option value="importado" ${f.status==='importado'?'selected':''}>Importado</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Matrícula inconsistente</label>
+        <label style="display:flex;align-items:center;gap:6px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink);padding:9px 0;">
+          <input type="checkbox" id="${key}_f_inconsistente" ${f.inconsistente?'checked':''}>
+          Mostrar só as inconsistentes
+        </label>
+      </div>
+      <div class="field">
+        <label>Conferência</label>
+        <select id="${key}_f_conferencia">
+          <option value="" ${f.conferencia===''?'selected':''}>Todos</option>
+          <option value="conferido" ${f.conferencia==='conferido'?'selected':''}>Conferido</option>
+          <option value="naoconferido" ${f.conferencia==='naoconferido'?'selected':''}>Não conferido</option>
+        </select>
+      </div>
+      <div class="field">
+        <button class="btn btn-ghost btn-sm" id="${key}_f_clear" style="width:100%;">Limpar filtros</button>
+      </div>
+    </div>
+    ${allRows.length === 0 ? `<div class="empty">Nenhum lançamento ainda. Use o formulário acima para começar.</div>` :
+      rows.length === 0 ? `<div class="empty">Nenhum lançamento corresponde aos filtros aplicados.</div>` : `
+    <div style="max-height:340px;overflow:auto;">
+    <table>
+      <thead><tr>
+        <th>Data</th><th>Matrícula</th><th>Nome</th><th>Verba</th><th>Protocolo</th><th class="num">Valor / Referência</th><th>Status</th><th>Conferência</th><th></th>
+      </tr></thead>
+      <tbody>
+        ${rows.map(r=>`
+          <tr${r.id===lastDupId ? ' class="row-dup"' : ''}>
+            <td class="mono">${r.data ? fmtDateBR(r.data) : '—'}</td>
+            <td class="mono">${r.matricula}${r.contrato?'/'+r.contrato:''}${matriculaConsistente(r) ? '' : ' <span class="hint danger" title="Essa matrícula/contrato não foi encontrado na base de servidores atual">⚠</span>'}</td>
+            <td>${cleanName(r.nome)}</td>
+            <td><span class="badge-verba">${r.verbaCodigo}</span> ${r.verbaNome||''}</td>
+            <td class="mono">${r.protocolo||'—'}</td>
+            <td class="num mono">${r.tipo==='referencia' ? `Ref: ${r.referencia}` : `R$ ${fmtMoney(r.valor)}`}</td>
+            <td>${r.importado ? `<span class="hint ok">✓ Importado</span>` : `<span class="hint warn">Pendente</span>`}</td>
+            <td>
+              <button class="btn btn-sm ${r.conferido ? 'btn-primary' : 'btn-ghost'}" data-toggleconf="${r.id}" style="white-space:nowrap;">
+                ${r.conferido ? '✓ Conferido' : 'Não conferido'}
+              </button>
+            </td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-ghost btn-sm" data-editlk="${key}" data-editlid="${r.id}">Editar</button>
+              <button class="del-btn" data-id="${r.id}" title="Remover" style="margin-left:6px;">✕</button>
+            </td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+    <div class="totals-bar">
+      <div class="t">Registros<b>${rows.length}</b></div>
+      <div class="t">Total lançado (valor)<b>R$ ${fmtMoney(total)}</b></div>
+      <div class="t">Lançamentos por referência<b>${rows.filter(r=>r.tipo==='referencia').length}</b></div>
+      <div class="t">Pendentes de importação<b>${allRows.filter(r=>!r.importado).length}</b></div>
+      <div class="t">Não conferidos<b>${allRows.filter(r=>!r.conferido).length}</b></div>
+    </div>
+    `}
+  </div>
+
+  ${avulsosCardHTML(key, avulsos)}`;
+}
+
+// ===== quadro separado: lançamentos avulsos (fundações) — não entram na importação da folha =====
+function avulsosCardHTML(key, avulsos){
+  const q = (AVULSO_BUSCA[key]||'').toLowerCase();
+  const lista = q ? avulsos.filter(r => `${r.matricula} ${r.nome} ${r.entidade||''} ${r.verbaCodigo} ${r.verbaNome||''} ${r.protocolo||''}`.toLowerCase().includes(q)) : avulsos;
+  const totalValor = lista.filter(r=>r.tipo!=='referencia').reduce((a,r)=>a+Number(r.valor||0),0);
+  return `
+  <div class="card" style="border-left:3px solid var(--gold);">
+    <h2><span class="n" style="background:var(--gold);">A</span> Lançamentos avulsos — fundações (${lista.length}${lista.length!==avulsos.length ? ` de ${avulsos.length}` : ''})</h2>
+    <div class="hint" style="margin-bottom:10px;">
+      Ficam separados dos lançamentos registrados e <b>não entram no arquivo de importação da folha</b>. Use <b>Pendente / Lançado</b> para controlar o que você já digitou manualmente no sistema.
+    </div>
+    ${avulsos.length === 0 ? `<div class="empty">Nenhum lançamento avulso nesta competência. Marque "Lançamento avulso" no formulário acima para registrar.</div>` : `
+    <div class="field" style="max-width:340px;margin-bottom:10px;">
+      <label>Buscar nos avulsos</label>
+      <input type="text" id="${key}_av_busca" placeholder="Nome, matrícula, entidade, verba..." value="${escapeHTML(AVULSO_BUSCA[key]||'')}">
+    </div>
+    ${lista.length === 0 ? `<div class="empty">Nenhum avulso corresponde à busca.</div>` : `
+    <div style="max-height:340px;overflow:auto;">
+    <table>
+      <thead><tr>
+        <th>Data</th><th>Matrícula</th><th>Nome</th><th>Entidade</th><th>Verba</th><th>Protocolo</th><th class="num">Valor / Referência</th><th>Situação</th><th>Conferência</th><th></th>
+      </tr></thead>
+      <tbody>
+        ${lista.map(r=>`
+          <tr${r.id===lastDupId ? ' class="row-dup"' : ''}>
+            <td class="mono">${r.data ? fmtDateBR(r.data) : '—'}</td>
+            <td class="mono">${r.matricula}${r.contrato?'/'+r.contrato:''}</td>
+            <td>${cleanName(r.nome)}</td>
+            <td>${r.entidade||'—'}</td>
+            <td><span class="badge-verba">${r.verbaCodigo}</span> ${r.verbaNome||''}</td>
+            <td class="mono">${r.protocolo||'—'}</td>
+            <td class="num mono">${r.tipo==='referencia' ? `Ref: ${r.referencia}` : `R$ ${fmtMoney(r.valor)}`}</td>
+            <td>
+              <button class="btn btn-sm ${r.lancado ? 'btn-primary' : 'btn-ghost'}" data-togglelanc="${r.id}" style="white-space:nowrap;" title="${r.lancado && r.lancadoEm ? 'Lançado em '+fmtDate(r.lancadoEm) : 'Clique quando tiver lançado manualmente'}">
+                ${r.lancado ? '✓ Lançado' : 'Pendente'}
+              </button>
+            </td>
+            <td>
+              <button class="btn btn-sm ${r.conferido ? 'btn-primary' : 'btn-ghost'}" data-toggleconf="${r.id}" style="white-space:nowrap;">
+                ${r.conferido ? '✓ Conferido' : 'Não conferido'}
+              </button>
+            </td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-ghost btn-sm" data-editlk="${key}" data-editlid="${r.id}">Editar</button>
+              <button class="del-btn" data-id="${r.id}" title="Remover" style="margin-left:6px;">✕</button>
+            </td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>`}
+    <div class="totals-bar">
+      <div class="t">Registros<b>${lista.length}</b></div>
+      <div class="t">Total (valor)<b>R$ ${fmtMoney(totalValor)}</b></div>
+      <div class="t">Por referência<b>${lista.filter(r=>r.tipo==='referencia').length}</b></div>
+      <div class="t">Pendentes de lançar<b>${avulsos.filter(r=>!r.lancado).length}</b></div>
+      <div class="t">Não conferidos<b>${avulsos.filter(r=>!r.conferido).length}</b></div>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-ghost btn-sm" id="${key}_av_baixar">Baixar lista dos avulsos (.txt)</button>
+    </div>
+    `}
+  </div>`;
+}
+
+// lista legível dos avulsos (para conferência / lançamento manual), separada por TAB — abre direto no Excel
+function exportAvulsosLista(rows){
+  const cab = ['Matrícula','Contrato','Nome','Entidade','Verba','Nome da verba','Tipo','Valor/Referência','Protocolo','Situação','Data'].join('\t');
+  const linhas = rows.map(r => [
+    r.matricula, r.contrato||'', cleanName(r.nome), r.entidade||'', r.verbaCodigo, r.verbaNome||'',
+    r.tipo==='referencia' ? 'Referência' : 'Valor',
+    r.tipo==='referencia' ? r.referencia : fmtMoney(r.valor),
+    r.protocolo||'', r.lancado ? 'Lançado' : 'Pendente', r.data ? fmtDateBR(r.data) : ''
+  ].join('\t'));
+  return [cab, ...linhas].join('\r\n') + '\r\n';
+}
+
+function wireLancamento(key, dataset){
+  const fDataEl = document.getElementById(key+'_f_data');
+  const fNomeEl = document.getElementById(key+'_f_nome');
+  const fVerbaEl = document.getElementById(key+'_f_verba');
+  const fProtoEl = document.getElementById(key+'_f_protocolo');
+  const fStatusEl = document.getElementById(key+'_f_status');
+  const fInconsistenteEl = document.getElementById(key+'_f_inconsistente');
+  const fConferenciaEl = document.getElementById(key+'_f_conferencia');
+  function rerenderKeepFocus(id){
+    render();
+    const el = document.getElementById(id);
+    if(el){ el.focus(); const v=el.value; el.value=''; el.value=v; }
+  }
+  fDataEl.addEventListener('change', ()=>{ FILTERS[key].data = fDataEl.value; render(); });
+  fNomeEl.addEventListener('input', ()=>{ FILTERS[key].nome = fNomeEl.value; rerenderKeepFocus(key+'_f_nome'); });
+  fVerbaEl.addEventListener('input', ()=>{ FILTERS[key].verba = fVerbaEl.value; rerenderKeepFocus(key+'_f_verba'); });
+  fProtoEl.addEventListener('input', ()=>{ FILTERS[key].protocolo = fProtoEl.value; rerenderKeepFocus(key+'_f_protocolo'); });
+  fStatusEl.addEventListener('change', ()=>{ FILTERS[key].status = fStatusEl.value; render(); });
+  fInconsistenteEl.addEventListener('change', ()=>{ FILTERS[key].inconsistente = fInconsistenteEl.checked; render(); });
+  fConferenciaEl.addEventListener('change', ()=>{ FILTERS[key].conferencia = fConferenciaEl.value; render(); });
+  document.querySelectorAll('button[data-togglelanc]').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const rec = STATE[key].find(r=>r.id===b.dataset.togglelanc);
+      if(!rec) return;
+      rec.lancado = !rec.lancado;
+      rec.lancadoEm = rec.lancado ? new Date().toISOString() : null;
+      await persist(key);
+      render();
+    });
+  });
+  const avBuscaEl = document.getElementById(key+'_av_busca');
+  if(avBuscaEl) avBuscaEl.addEventListener('input', ()=>{ AVULSO_BUSCA[key] = avBuscaEl.value; rerenderKeepFocus(key+'_av_busca'); });
+  const avBaixarEl = document.getElementById(key+'_av_baixar');
+  if(avBaixarEl) avBaixarEl.addEventListener('click', ()=>{
+    downloadTxt(`avulsos_fundacoes_${CURRENT_COMP}.txt`, exportAvulsosLista(STATE[key].filter(r=>r.avulso)));
+    toast('Lista dos avulsos baixada.');
+  });
+  document.querySelectorAll('button[data-toggleconf]').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const rec = STATE[key].find(r=>r.id===b.dataset.toggleconf);
+      if(!rec) return;
+      rec.conferido = !rec.conferido;
+      await persist(key);
+      render();
+    });
+  });
+  document.getElementById(key+'_f_clear').addEventListener('click', ()=>{
+    FILTERS[key] = { data:'', verba:'', protocolo:'', nome:'', status:'', inconsistente:false, conferencia:'' };
+    render();
+  });
+
+  const nomeEl = document.getElementById(key+'_nome');
+  const acEl = document.getElementById(key+'_ac');
+  const matEl = document.getElementById(key+'_mat');
+  const sitEl = document.getElementById(key+'_sit');
+  const alertEl = document.getElementById(key+'_alert');
+  let picked = null;
+
+  attachAutocomplete(nomeEl, acEl, dataset,
+    it => it.n,
+    it => it.m,
+    it => it.s,
+    it => {
+      picked = it;
+      nomeEl.value = cleanName(it.n);
+      matEl.value = it.m;
+      sitEl.value = it.s;
+      alertEl.innerHTML = /trabalhando/i.test(it.s)
+        ? `<div class="hint ok">✓ Servidor localizado e ativo.</div>`
+        : `<div class="hint danger">⚠ Situação "${it.s}" — confira antes de lançar (férias/afastamento podem exigir proporção).</div>`;
+    }
+  );
+  nomeEl.addEventListener('input', ()=>{ picked=null; matEl.value=''; sitEl.value=''; alertEl.innerHTML=''; });
+
+  const verbaBusca = document.getElementById(key+'_verba_busca');
+  const verbaAc = document.getElementById(key+'_verba_ac');
+  const verbaCodigo = document.getElementById(key+'_verba_codigo');
+  let verbaPicked = null;
+
+  attachAutocomplete(verbaBusca, verbaAc, DATA.codigos,
+    it => `${it.codigo} — ${it.nome}`,
+    it => (it.descricao||'').slice(0,90),
+    null,
+    it => {
+      verbaPicked = it;
+      verbaBusca.value = `${it.codigo} — ${it.nome}`;
+      verbaCodigo.value = it.codigo;
+      const tipoSel = document.getElementById(key+'_tipo');
+      if(tipoSel){
+        tipoSel.value = it.tipoPadrao === 'referencia' ? 'referencia' : 'valor';
+        tipoSel.dispatchEvent(new Event('change'));
+      }
+    }
+  );
+  verbaBusca.addEventListener('input', ()=>{ verbaPicked=null; verbaCodigo.value=''; });
+
+  const tipoEl = document.getElementById(key+'_tipo');
+  const valorWrap = document.getElementById(key+'_valor_wrap');
+  const refWrap = document.getElementById(key+'_ref_wrap');
+  tipoEl.addEventListener('change', ()=>{
+    const isRef = tipoEl.value === 'referencia';
+    valorWrap.style.display = isRef ? 'none' : '';
+    refWrap.style.display = isRef ? '' : 'none';
+    const multiListEl = document.getElementById(key+'_multi_list');
+    if(multiListEl) multiListEl.innerHTML = multiRowsHTML(key);
+  });
+
+  // ---- Modo múltiplos servidores ----
+  const multiToggle = document.getElementById(key+'_multi_toggle');
+  const singleWrap = document.getElementById(key+'_single_wrap');
+  const multiWrap = document.getElementById(key+'_multi_wrap');
+  const valorRefGrid = document.getElementById(key+'_valorref_grid');
+  const avulsoToggle = document.getElementById(key+'_avulso_toggle');
+  const avulsoWrap = document.getElementById(key+'_avulso_wrap');
+  const avMat = document.getElementById(key+'_av_mat');
+  const avCtr = document.getElementById(key+'_av_ctr');
+  const avNome = document.getElementById(key+'_av_nome');
+  const avEnt = document.getElementById(key+'_av_ent');
+  function applyModeUI(){
+    const av = AVULSO_MODE[key];
+    const multi = MULTI_MODE[key] && !av;
+    avulsoWrap.style.display = av ? '' : 'none';
+    singleWrap.style.display = (multi || av) ? 'none' : '';
+    multiWrap.style.display = multi ? '' : 'none';
+    valorRefGrid.style.display = multi ? 'none' : '';
+    multiToggle.disabled = av;
+    avulsoToggle.checked = av;
+  }
+  multiToggle.addEventListener('change', ()=>{
+    MULTI_MODE[key] = multiToggle.checked;
+    applyModeUI();
+  });
+  avulsoToggle.addEventListener('change', ()=>{
+    AVULSO_MODE[key] = avulsoToggle.checked;
+    applyModeUI();
+    if(AVULSO_MODE[key]) avMat.focus();
+  });
+
+  const multiBusca = document.getElementById(key+'_multi_busca');
+  const multiAc = document.getElementById(key+'_multi_ac');
+  const multiListEl = document.getElementById(key+'_multi_list');
+  attachAutocomplete(multiBusca, multiAc, dataset,
+    it => it.n,
+    it => it.m,
+    it => it.s,
+    it => {
+      if(MULTI[key].some(x=>x.m===it.m)){ toast('Esse servidor já está na lista.'); multiBusca.value=''; return; }
+      MULTI[key].push({ m: it.m, n: cleanName(it.n), s: it.s, valor:'', referencia:'' });
+      multiBusca.value = '';
+      multiListEl.innerHTML = multiRowsHTML(key);
+    }
+  );
+  multiListEl.addEventListener('input', (e)=>{
+    const i = e.target.dataset.multiI;
+    const field = e.target.dataset.multiField;
+    if(i===undefined || !field) return;
+    MULTI[key][i][field] = e.target.value;
+  });
+  multiListEl.addEventListener('click', (e)=>{
+    const btn = e.target.closest('[data-multi-remove]');
+    if(!btn) return;
+    MULTI[key].splice(Number(btn.dataset.multiRemove), 1);
+    multiListEl.innerHTML = multiRowsHTML(key);
+  });
+
+  const editIdEl = document.getElementById(key+'_editid');
+  const editNoteEl = document.getElementById(key+'_editnote');
+  const addBtn = document.getElementById(key+'_add');
+
+  function resetEditMode(){
+    editIdEl.value = '';
+    editNoteEl.style.display = 'none';
+    editNoteEl.innerHTML = '';
+    addBtn.textContent = 'Adicionar lançamento';
+  }
+
+  document.getElementById(key+'_clear').addEventListener('click', ()=>{
+    nomeEl.value=''; matEl.value=''; sitEl.value=''; alertEl.innerHTML='';
+    avMat.value=''; avCtr.value=''; avNome.value=''; avEnt.value='';
+    verbaBusca.value=''; verbaCodigo.value='';
+    document.getElementById(key+'_valor').value='';
+    document.getElementById(key+'_referencia').value='';
+    document.getElementById(key+'_protocolo').value='';
+    tipoEl.value = 'valor';
+    valorWrap.style.display=''; refWrap.style.display='none';
+    picked=null; verbaPicked=null;
+    MULTI[key] = [];
+    const mlEl = document.getElementById(key+'_multi_list');
+    if(mlEl) mlEl.innerHTML = multiRowsHTML(key);
+    resetEditMode();
+  });
+
+  addBtn.addEventListener('click', async ()=>{
+    const tipo = tipoEl.value;
+    const protocolo = document.getElementById(key+'_protocolo').value.trim();
+
+    // ---- Lançamento avulso (fundações / fora da base) ----
+    if(AVULSO_MODE[key]){
+      let matRaw = avMat.value.trim();
+      let ctrRaw = avCtr.value.trim();
+      if(!ctrRaw && /[-\/]/.test(matRaw)){ const sp = splitMat(matRaw); matRaw = sp.matricula; ctrRaw = sp.contrato; }
+      const matricula = matRaw.replace(/\s+/g,'');
+      const contrato = ctrRaw.replace(/^0+(?=\d)/, '');
+      const nome = avNome.value.trim().toUpperCase();
+      const entidade = avEnt.value.trim().toUpperCase();
+      const verba = resolveVerbaAvulsa(verbaBusca.value, verbaPicked);
+      const valorAv = parseFloat(document.getElementById(key+'_valor').value);
+      const refAv = document.getElementById(key+'_referencia').value.trim();
+      if(!matricula){ toast('Informe a matrícula.'); avMat.focus(); return; }
+      if(!/^\d+$/.test(matricula)){ toast('A matrícula deve conter apenas números.'); avMat.focus(); return; }
+      if(contrato && !/^\d+$/.test(contrato)){ toast('O contrato deve conter apenas números.'); avCtr.focus(); return; }
+      if(!nome){ toast('Informe o nome.'); avNome.focus(); return; }
+      if(!verba){ toast('Informe a verba: escolha da lista ou digite o código.'); verbaBusca.focus(); return; }
+      if(tipo === 'valor' && (!valorAv || valorAv <= 0)){ toast('Informe um valor válido.'); return; }
+      if(tipo === 'referencia' && !refAv){ toast('Informe a referência (horas/quantidade).'); return; }
+      const dados = {
+        matricula, contrato, nome, situacao: 'Avulso', entidade, avulso: true, lancado: false, lancadoEm: null,
+        verbaCodigo: verba.codigo, verbaNome: verba.nome,
+        tipo, valor: tipo==='valor'?valorAv:0, referencia: tipo==='referencia'?refAv:'',
+        protocolo
+      };
+      const editIdAv = editIdEl.value;
+      if(editIdAv){
+        const rec = STATE[key].find(r=>r.id===editIdAv);
+        if(!rec){ toast('Lançamento não encontrado — pode ter sido removido.'); resetEditMode(); return; }
+        const duplicando = STATE[key].some(r => r.id !== editIdAv && r.avulso && r.matricula === matricula && (r.contrato||'') === (contrato||'') && r.verbaCodigo === verba.codigo);
+        if(duplicando){ toast('Já existe outro lançamento com essa matrícula e verba. Ajuste ou remova o outro lançamento primeiro.'); return; }
+        Object.assign(rec, dados, { importado:false, importadoEm:null, conferido:false });
+        await persist(key);
+        toast('Lançamento avulso atualizado.');
+      } else {
+        const result = await addLancamentoEntry(key, dados, true);
+        if(result.status === 'cancelled'){ toast('Lançamento cancelado — duplicidade não somada.'); return; }
+        toast(result.status === 'merged' ? 'Lançamento combinado com o existente.' : 'Lançamento avulso adicionado.');
+      }
+      // mantém o modo avulso ligado para agilizar vários lançamentos seguidos
+      document.getElementById(key+'_clear').click();
+      render();
+      const m2 = document.getElementById(key+'_av_mat'); if(m2) m2.focus();
+      return;
+    }
+
+    if(MULTI_MODE[key] && !editIdEl.value){
+      if(!verbaPicked){ toast('Selecione a verba na lista de sugestões.'); return; }
+      if(MULTI[key].length === 0){ toast('Adicione ao menos um servidor à lista.'); return; }
+      const faltando = MULTI[key].some(it => tipo==='valor' ? !(parseFloat(it.valor)>0) : !it.referencia);
+      if(faltando){ toast(tipo==='valor' ? 'Preencha um valor válido para todos os servidores da lista.' : 'Preencha a referência para todos os servidores da lista.'); return; }
+
+      let adicionados = 0, combinados = 0;
+      for(const it of MULTI[key]){
+        const {matricula, contrato} = splitMat(it.m);
+        const result = await addLancamentoEntry(key, {
+          matricula, contrato,
+          nome: it.n,
+          situacao: it.s,
+          verbaCodigo: verbaPicked.codigo,
+          verbaNome: verbaPicked.nome,
+          tipo, valor: tipo==='valor'?parseFloat(it.valor):0, referencia: tipo==='referencia'?it.referencia:'',
+          protocolo
+        }, true);
+        if(result.status === 'merged') combinados++; else if(result.status === 'added') adicionados++;
+      }
+      toast(`${adicionados} lançamento(s) adicionado(s)${combinados?`, ${combinados} combinado(s) com existentes`:''}.`);
+      MULTI[key] = [];
+      document.getElementById(key+'_clear').click();
+      render();
+      return;
+    }
+
+    const valor = parseFloat(document.getElementById(key+'_valor').value);
+    const referencia = document.getElementById(key+'_referencia').value.trim();
+    if(!picked){ toast('Selecione o servidor na lista de sugestões.'); return; }
+    if(!verbaPicked){ toast('Selecione a verba na lista de sugestões.'); return; }
+    if(tipo === 'valor' && (!valor || valor <= 0)){ toast('Informe um valor válido.'); return; }
+    if(tipo === 'referencia' && !referencia){ toast('Informe a referência (horas/quantidade).'); return; }
+    const {matricula, contrato} = splitMat(picked.m);
+
+    const editId = editIdEl.value;
+    if(editId){
+      const rec = STATE[key].find(r=>r.id===editId);
+      if(!rec){ toast('Lançamento não encontrado — pode ter sido removido.'); resetEditMode(); return; }
+      const duplicando = STATE[key].some(r =>
+        r.id !== editId && !r.avulso &&
+        r.matricula === matricula && (r.contrato||'') === (contrato||'') && r.verbaCodigo === verbaPicked.codigo
+      );
+      if(duplicando){
+        toast('Já existe outro lançamento com essa matrícula e verba. Ajuste ou remova o outro lançamento primeiro.');
+        return;
+      }
+      Object.assign(rec, {
+        matricula, contrato,
+        nome: picked.n, situacao: picked.s,
+        verbaCodigo: verbaPicked.codigo, verbaNome: verbaPicked.nome,
+        tipo, valor: tipo==='valor'?valor:0, referencia: tipo==='referencia'?referencia:'',
+        protocolo,
+        avulso: false, entidade: '',
+        importado: false, importadoEm: null, conferido: false
+      });
+      await persist(key);
+      toast('Lançamento atualizado.');
+      document.getElementById(key+'_clear').click();
+      render();
+      return;
+    }
+
+    const result = await addLancamentoEntry(key, {
+      matricula, contrato,
+      nome: picked.n,
+      situacao: picked.s,
+      verbaCodigo: verbaPicked.codigo,
+      verbaNome: verbaPicked.nome,
+      tipo, valor: tipo==='valor'?valor:0, referencia: tipo==='referencia'?referencia:'',
+      protocolo
+    }, true);
+
+    if(result.status === 'cancelled'){ toast('Lançamento cancelado — duplicidade não somada.'); return; }
+    toast(result.status === 'merged' ? 'Lançamento combinado com o existente.' : 'Lançamento adicionado.');
+    document.getElementById(key+'_clear').click();
+    render();
+  });
+
+  document.querySelectorAll(`button[data-editlk="${key}"]`).forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const rec = STATE[key].find(r=>r.id===b.dataset.editlid);
+      if(!rec) return;
+      AVULSO_MODE[key] = !!rec.avulso;
+      if(rec.avulso){ MULTI_MODE[key] = false; multiToggle.checked = false; }
+      applyModeUI();
+      if(rec.avulso){
+        avMat.value = rec.matricula || '';
+        avCtr.value = rec.contrato || '';
+        avNome.value = rec.nome || '';
+        avEnt.value = rec.entidade || '';
+      }
+      picked = { m: rec.contrato ? `${rec.matricula}-${rec.contrato}` : rec.matricula, n: cleanName(rec.nome), s: rec.situacao };
+      nomeEl.value = cleanName(rec.nome);
+      matEl.value = picked.m;
+      sitEl.value = rec.situacao || '—';
+      alertEl.innerHTML = '';
+
+      const verbaObj = DATA.codigos.find(c=>c.codigo===rec.verbaCodigo) || {codigo: rec.verbaCodigo, nome: rec.verbaNome};
+      verbaPicked = verbaObj;
+      verbaBusca.value = `${verbaObj.codigo} — ${verbaObj.nome||''}`;
+      verbaCodigo.value = verbaObj.codigo;
+
+      tipoEl.value = rec.tipo === 'referencia' ? 'referencia' : 'valor';
+      const isRef = tipoEl.value === 'referencia';
+      valorWrap.style.display = isRef ? 'none' : '';
+      refWrap.style.display = isRef ? '' : 'none';
+      document.getElementById(key+'_valor').value = rec.valor || '';
+      document.getElementById(key+'_referencia').value = rec.referencia || '';
+      document.getElementById(key+'_protocolo').value = rec.protocolo || '';
+
+      editIdEl.value = rec.id;
+      editNoteEl.style.display = 'block';
+      editNoteEl.innerHTML = `Editando lançamento de <b>${cleanName(rec.nome)}</b> (verba atual: ${rec.verbaCodigo}). Altere a Verba/Código ou outros campos e clique em Salvar, ou em Limpar para cancelar.`;
+      addBtn.textContent = 'Salvar alterações';
+      (rec.avulso ? avMat : nomeEl).scrollIntoView({behavior:'smooth', block:'center'});
+    });
+  });
+
+  document.querySelectorAll('.del-btn').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      STATE[key] = STATE[key].filter(r=>r.id !== b.dataset.id);
+      await persist(key);
+      render();
+    });
+  });
+
+  wirePasteImport(key, dataset);
+}
+
+// entidades/fundações já usadas, para sugerir no campo do lançamento avulso
+function entidadesAvulsas(key){
+  const set = new Set();
+  (STATE[key]||[]).forEach(r=>{ if(r.avulso && r.entidade) set.add(r.entidade); });
+  (DATA.bolsasfnd||[]).forEach(b=>{ if(b.entidade) set.add(String(b.entidade).toUpperCase()); });
+  (STATE.rosterBolsasFnd||[]).forEach(b=>{ if(b.secretaria) set.add(String(b.secretaria).toUpperCase()); });
+  return [...set].sort();
+}
+
+// verba do lançamento avulso: usa a escolhida na lista, ou procura pelo código digitado, ou aceita o código livre
+function resolveVerbaAvulsa(texto, picked){
+  if(picked) return { codigo: picked.codigo, nome: picked.nome };
+  const raw = String(texto||'').trim();
+  if(!raw) return null;
+  let codigo = raw, nome = '';
+  const m = raw.match(/^(.+?)\s*[—–]\s*(.*)$/);
+  if(m){ codigo = m[1].trim(); nome = m[2].trim(); }
+  const achada = DATA.codigos.find(c => c.codigo === codigo || c.codigo.split(' - ')[0] === codigo || c.codigo.split(' - ')[1] === codigo);
+  if(achada) return { codigo: achada.codigo, nome: achada.nome };
+  return { codigo, nome: nome || '(verba avulsa)' };
+}
+
+function parsePastedRows(text, dataset, tipoForce, aceitarAvulso){
+  const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
+  return lines.map(line=>{
+    const cols = line.split('\t').map(c=>c.trim());
+    const [matColRaw, verbaColRaw, valColRaw, protoColRaw, nomeColRaw] = cols;
+    const out = { raw: line, matColRaw, verbaColRaw, valColRaw, protoColRaw: protoColRaw||'', nomeColRaw: nomeColRaw||'' };
+
+    const {matricula, contrato} = splitMat((matColRaw||'').replace(/^0(?=\d)/,'').trim());
+    const servidor = dataset.find(d=>{
+      const s = splitMat(d.m);
+      return s.matricula === matricula && (s.contrato||'') === (contrato||'');
+    });
+    out.matricula = matricula; out.contrato = contrato;
+    out.servidor = servidor || null;
+
+    const verba = DATA.codigos.find(c => c.codigo === verbaColRaw || c.codigo.split(' - ')[0] === verbaColRaw || c.codigo.split(' - ')[1] === verbaColRaw);
+    out.verba = verba || null;
+
+    const valNum = parseFloat(String(valColRaw||'').replace(',', '.'));
+
+    if(tipoForce === 'valor'){
+      out.tipo = 'valor'; out.valor = isNaN(valNum) ? 0 : valNum; out.referencia = '';
+    } else if(tipoForce === 'referencia'){
+      out.tipo = 'referencia'; out.valor = 0; out.referencia = valColRaw||'';
+    } else if(verba && verba.tipoPadrao === 'referencia'){
+      out.tipo = 'referencia'; out.valor = 0; out.referencia = valColRaw||'';
+    } else if(verba && verba.tipoPadrao === 'valor'){
+      out.tipo = 'valor'; out.valor = isNaN(valNum) ? 0 : valNum; out.referencia = '';
+    } else {
+      // verba não encontrada/sem tipo padrão cadastrado: cai no palpite pelo formato do valor
+      const pareceNumero = !isNaN(valNum) && /^[\d.,]+$/.test(String(valColRaw||'').trim());
+      if(pareceNumero){ out.tipo = 'valor'; out.valor = valNum; out.referencia = ''; }
+      else { out.tipo = 'referencia'; out.valor = 0; out.referencia = valColRaw||''; }
+    }
+    out.avulso = false;
+    if(aceitarAvulso && (!out.servidor || !out.verba)){
+      const matOk = /^\d+$/.test(String(matricula||''));
+      if(matOk && verbaColRaw){
+        out.avulso = true;
+        if(!out.verba) out.verba = { codigo: verbaColRaw, nome: '(verba avulsa)' };
+        if(!out.servidor) out.servidor = { m: contrato ? `${matricula}-${contrato}` : matricula, n: (nomeColRaw||'(sem nome)').toUpperCase(), s: 'Avulso' };
+      }
+    }
+    out.ok = !!(out.servidor && out.verba && (out.tipo==='valor' ? out.valor>0 : out.referencia));
+    return out;
+  });
+}
+
+function wirePasteImport(key, dataset){
+  const pasteEl = document.getElementById(key+'_paste');
+  const previewEl = document.getElementById(key+'_paste_preview');
+  const analyzeBtn = document.getElementById(key+'_paste_analyze');
+  const tipoForceEl = document.getElementById(key+'_paste_tipo');
+  let analyzed = [];
+
+  analyzeBtn.addEventListener('click', ()=>{
+    const text = pasteEl.value;
+    if(!text.trim()){ toast('Cole ao menos uma linha da planilha.'); return; }
+    analyzed = parsePastedRows(text, dataset, tipoForceEl.value, document.getElementById(key+'_paste_avulso').checked);
+    renderPreview();
+  });
+
+  function renderPreview(){
+    const okCount = analyzed.filter(r=>r.ok).length;
+    const inconsistentesCount = analyzed.filter(r=>!r.servidor).length;
+    const soInconsistentes = document.getElementById(key+'_paste_so_inconsistentes')?.checked || false;
+    const linhas = soInconsistentes ? analyzed.filter(r=>!r.servidor) : analyzed;
+    previewEl.innerHTML = `
+      <div class="hint ${okCount===analyzed.length ? 'ok' : 'warn'}">
+        ${okCount} de ${analyzed.length} linha(s) prontas para importar. Linhas com problema aparecem destacadas abaixo.
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-top:8px;font-weight:600;color:var(--ink);">
+        <input type="checkbox" id="${key}_paste_so_inconsistentes" ${soInconsistentes?'checked':''}>
+        Mostrar só as inconsistentes — matrícula não encontrada na base (${inconsistentesCount})
+      </label>
+      <div style="max-height:220px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px;">
+        <table>
+          <thead><tr><th>Matrícula</th><th>Servidor</th><th>Verba</th><th>Valor/Ref.</th><th>Protocolo</th><th>Status</th></tr></thead>
+          <tbody>
+            ${linhas.length===0 ? `<tr><td colspan="6" class="empty">Nenhuma linha inconsistente — tudo certo!</td></tr>` : linhas.map(r=>`<tr>
+              <td class="mono">${r.matColRaw||'—'}</td>
+              <td>${r.avulso ? '<span class="badge-avulso">Avulso</span> ' : ''}${r.servidor ? r.servidor.n : '<span class="hint danger">não encontrado</span>'}</td>
+              <td>${r.verba ? r.verba.codigo : '<span class="hint danger">não encontrada</span>'}</td>
+              <td class="mono">${r.tipo==='referencia' ? 'Ref: '+r.referencia : fmtMoney(r.valor)}</td>
+              <td class="mono">${r.protoColRaw||'—'}</td>
+              <td>${r.ok ? '<span class="hint ok">OK</span>' : '<span class="hint danger">verificar</span>'}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-primary btn-sm" id="${key}_paste_confirm" ${okCount===0?'disabled':''}>Importar ${okCount} lançamento(s) válido(s)</button>
+      </div>`;
+    const soIncEl = document.getElementById(key+'_paste_so_inconsistentes');
+    if(soIncEl){ soIncEl.addEventListener('change', renderPreview); }
+    const confirmBtn = document.getElementById(key+'_paste_confirm');
+    if(confirmBtn){
+      confirmBtn.addEventListener('click', async ()=>{
+        let added=0, merged=0;
+        for(const r of analyzed){
+          if(!r.ok) continue;
+          const result = await addLancamentoEntry(key, {
+            matricula: r.servidor.m ? splitMat(r.servidor.m).matricula : r.matricula,
+            contrato: r.servidor.m ? splitMat(r.servidor.m).contrato : r.contrato,
+            nome: r.servidor.n,
+            situacao: r.servidor.s,
+            verbaCodigo: r.verba.codigo,
+            verbaNome: r.verba.nome,
+            tipo: r.tipo, valor: r.valor, referencia: r.referencia,
+            protocolo: r.protoColRaw,
+            ...(r.avulso ? { avulso: true, entidade: '' } : {})
+          }, false);
+          if(result.status==='merged') merged++; else added++;
+        }
+        toast(`Importação concluída: ${added} novo(s), ${merged} combinado(s) com existentes.`);
+        pasteEl.value=''; previewEl.innerHTML=''; analyzed=[];
+        render();
+      });
+    }
+  }
+}
+
+function panelBolsa(key, label, roster){
+  const rows = STATE[key];
+  const total = rows.reduce((a,r)=>a+Number(r.reembolsar||0),0);
+  return `
+  <div class="card">
+    <h2><span class="n">1</span> Nova solicitação — ${label}</h2>
+    <div class="hint" style="margin-bottom:10px;">
+      ${roster.length} beneficiário(s) com direito cadastrado. Cadastre novos em <b>Beneficiários Bolsas</b> após a análise ser concluída.
+    </div>
+    <div class="grid" style="grid-template-columns:2fr 1fr;">
+      <div class="field" style="position:relative;">
+        <label>Nome do beneficiário</label>
+        <input type="text" id="${key}_nome" placeholder="Digite o nome..." autocomplete="off">
+        <div class="autocomplete-list" id="${key}_ac" style="display:none;"></div>
+      </div>
+      <div class="field">
+        <label>Nível</label>
+        <input type="text" id="${key}_nivel" readonly placeholder="—">
+      </div>
+    </div>
+    <div class="grid3" style="margin-top:10px;">
+      <div class="field">
+        <label>Secretaria / Entidade</label>
+        <input type="text" id="${key}_sec" readonly placeholder="—">
+      </div>
+      <div class="field">
+        <label>Valor pago (mensalidade)</label>
+        <input type="number" step="0.01" id="${key}_pago" placeholder="0,00">
+      </div>
+      <div class="field">
+        <label>Reembolsar</label>
+        <input type="text" id="${key}_reemb" readonly placeholder="—">
+      </div>
+    </div>
+    <div id="${key}_capinfo" class="hint"></div>
+    <div class="row-actions">
+      <button class="btn btn-ghost" id="${key}_clear">Limpar</button>
+      <button class="btn btn-primary" id="${key}_add">Adicionar</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2><span class="n">2</span> Solicitações registradas (${rows.length})</h2>
+    ${rows.length===0 ? `<div class="empty">Nenhuma solicitação registrada ainda.</div>` : `
+    <div style="max-height:340px;overflow:auto;">
+    <table>
+      <thead><tr><th>Cód.</th><th>Nome</th><th>Nível</th><th>Secretaria/Entidade</th><th class="num">Pago</th><th class="num">Reembolsar</th><th></th></tr></thead>
+      <tbody>
+        ${rows.map(r=>`<tr>
+          <td class="mono">${r.matricula}${r.contrato?'/'+r.contrato:''}</td>
+          <td>${r.nome}</td>
+          <td>${r.nivel||'—'}</td>
+          <td>${r.secretaria||'—'}</td>
+          <td class="num mono">${fmtMoney(r.pago)}</td>
+          <td class="num mono">${fmtMoney(r.reembolsar)}</td>
+          <td><button class="del-btn" data-id="${r.id}">✕</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+    <div class="totals-bar">
+      <div class="t">Registros<b>${rows.length}</b></div>
+      <div class="t">Total a reembolsar<b>R$ ${fmtMoney(total)}</b></div>
+    </div>`}
+  </div>`;
+}
+
+function wireBolsa(key, roster){
+  const nomeEl = document.getElementById(key+'_nome');
+  const acEl = document.getElementById(key+'_ac');
+  const nivelEl = document.getElementById(key+'_nivel');
+  const secEl = document.getElementById(key+'_sec');
+  const pagoEl = document.getElementById(key+'_pago');
+  const reembEl = document.getElementById(key+'_reemb');
+  const capInfo = document.getElementById(key+'_capinfo');
+  let picked = null;
+
+  function recalc(){
+    if(!picked){ reembEl.value=''; capInfo.innerHTML=''; return 0; }
+    const pago = parseFloat(pagoEl.value) || 0;
+    const cap = capForNivel(picked.nivel);
+    const reemb = calcReembolso(picked.nivel, pago);
+    reembEl.value = pago > 0 ? ('R$ ' + fmtMoney(reemb)) : '';
+    capInfo.innerHTML = `<span class="hint">Faixa aplicada: <b>${cap === 350 ? 'Mestrado/Doutorado — 70%, teto R$ 350,00' : 'Graduação/Pós-Graduação — 70%, teto R$ 200,00'}</b></span>`;
+    return reemb;
+  }
+  pagoEl.addEventListener('input', recalc);
+
+  attachAutocomplete(nomeEl, acEl, roster,
+    it => it.nome,
+    it => `${it.matricula}${it.contrato?'/'+it.contrato:''} · ${it.nivel||''}`,
+    null,
+    it => {
+      picked = it;
+      nomeEl.value = it.nome;
+      nivelEl.value = it.nivel || '—';
+      secEl.value = it.secretaria || '—';
+      recalc();
+    }
+  );
+  nomeEl.addEventListener('input', ()=>{ picked=null; nivelEl.value=''; secEl.value=''; capInfo.innerHTML=''; });
+
+  document.getElementById(key+'_clear').addEventListener('click', ()=>{
+    nomeEl.value=''; nivelEl.value=''; secEl.value=''; pagoEl.value=''; reembEl.value=''; capInfo.innerHTML='';
+    picked=null;
+  });
+
+  document.getElementById(key+'_add').addEventListener('click', async ()=>{
+    if(!picked){ toast('Selecione um beneficiário cadastrado na lista de sugestões.'); return; }
+    const pago = parseFloat(pagoEl.value);
+    if(!pago || pago<=0){ toast('Informe o valor pago (mensalidade).'); return; }
+    const reemb = recalc();
+    STATE[key].push({
+      id:'b'+(seq++)+'_'+Date.now(),
+      matricula: picked.matricula, contrato: picked.contrato, nome: picked.nome,
+      secretaria: picked.secretaria, nivel: picked.nivel,
+      pago, reembolsar: reemb
+    });
+    await persist(key);
+    toast('Solicitação adicionada.');
+    document.getElementById(key+'_clear').click();
+    render();
+  });
+
+  document.querySelectorAll('.del-btn').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      STATE[key] = STATE[key].filter(r=>r.id !== b.dataset.id);
+      await persist(key);
+      render();
+    });
+  });
+}
+
+function panelCadastro(){
+  return `
+  <div class="card">
+    <h2><span class="n">↑</span> Importar planilha de Bolsa de Estudos (substitui o cadastro completo)</h2>
+    <div class="hint" style="margin-bottom:10px;">
+      Envie o arquivo mensal (ex.: "Bolsas_de_Estudos_-_MM_AA.xlsx"). O sistema lê as abas <b>"Bolsa de Estudos"</b> (servidores) e <b>"Lançamentos Manuais - FUNDAÇÕES"</b> automaticamente.
+      Cadastro atual: <b>${STATE.rosterBolsas.length}</b> servidor(es) e <b>${STATE.rosterBolsasFnd.length}</b> de fundações${BASE_META.roster ? ` · última importação em ${fmtDate(BASE_META.roster.date)}` : ''}.
+    </div>
+    <input type="file" id="file_roster" accept=".xlsx,.xls">
+    <div id="preview_roster" style="margin-top:10px;"></div>
+    <div class="row-actions">
+      <button class="btn btn-primary" id="confirm_roster" style="display:none;">Confirmar e substituir cadastro de beneficiários</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">1</span> Cadastrar novo beneficiário manualmente — Bolsa de Estudos (Servidores)</h2>
+    <div class="hint" style="margin-bottom:10px;">Use isso apenas para casos avulsos entre uma importação e outra.</div>
+    ${cadastroForm('rosterBolsas', false)}
+  </div>
+  <div class="card">
+    <h2><span class="n">2</span> Beneficiários cadastrados — Servidores (${STATE.rosterBolsas.length})</h2>
+    ${cadastroTable('rosterBolsas', false)}
+  </div>
+  <div class="card">
+    <h2><span class="n">3</span> Cadastrar novo beneficiário manualmente — Bolsas Fundações</h2>
+    ${cadastroForm('rosterBolsasFnd', true)}
+  </div>
+  <div class="card">
+    <h2><span class="n">4</span> Beneficiários cadastrados — Fundações (${STATE.rosterBolsasFnd.length})</h2>
+    ${cadastroTable('rosterBolsasFnd', true)}
+  </div>
+  `;
+}
+
+function normalizeNivel(raw){
+  const n = (raw||'').toLowerCase();
+  if(n.includes('mestrado')) return 'Mestrado';
+  if(n.includes('doutorado')) return 'Doutorado';
+  if(n.includes('pós') || n.includes('pos grad') || n.includes('pós-grad')) return 'Pós-Graduação';
+  return 'Graduação';
+}
+
+function parseRosterWorkbook(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = (e)=>{
+      try{
+        const wb = XLSX.read(e.target.result, {type:'array'});
+        const findSheet = (cands)=> wb.SheetNames.find(n => cands.some(c => normHeader(n).includes(c)));
+
+        const srvSheetName = findSheet(['bolsa de estudos']);
+        const fndSheetName = findSheet(['fundac','fundaç']);
+
+        let rosterBolsas = [];
+        let rosterBolsasFnd = [];
+
+        if(srvSheetName){
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[srvSheetName], {header:1, defval:'', raw:false});
+          const headerIdx = rows.findIndex(r => r.filter(c=>String(c).trim()!=='').length >= 2);
+          const headers = rows[headerIdx] || [];
+          const colCod = findCol(headers, ['cod','matricula']);
+          const colNome = findCol(headers, ['servidor','nome']);
+          const colSec = findCol(headers, ['secretaria']);
+          const colNivel = findCol(headers, ['nivel']);
+          for(let i=headerIdx+1;i<rows.length;i++){
+            const r = rows[i];
+            if(!r || !r[colNome]) continue;
+            const {matricula, contrato} = splitMat(String(r[colCod]).trim());
+            rosterBolsas.push({ id:'c'+(seq++)+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), matricula, contrato, nome:String(r[colNome]).trim(), secretaria: colSec>-1?String(r[colSec]).trim():'', nivel: normalizeNivel(colNivel>-1?r[colNivel]:'') });
+          }
+        }
+
+        if(fndSheetName){
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[fndSheetName], {header:1, defval:'', raw:false});
+          const headerIdx = rows.findIndex(r => r.filter(c=>String(c).trim()!=='').length >= 2);
+          const headers = rows[headerIdx] || [];
+          const colMat = findCol(headers, ['matricula']);
+          const colNome = findCol(headers, ['nome']);
+          const colEnt = findCol(headers, ['entidade']);
+          const colNivel = findCol(headers, ['nivel']);
+          for(let i=headerIdx+1;i<rows.length;i++){
+            const r = rows[i];
+            if(!r || !r[colNome]) continue;
+            const {matricula, contrato} = splitMat(String(r[colMat]).trim());
+            rosterBolsasFnd.push({ id:'c'+(seq++)+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), matricula, contrato, nome:String(r[colNome]).trim(), secretaria: colEnt>-1?String(r[colEnt]).trim():'', nivel: normalizeNivel(colNivel>-1?r[colNivel]:'') });
+          }
+        }
+
+        resolve({rosterBolsas, rosterBolsasFnd, srvSheetName, fndSheetName});
+      }catch(err){ reject(err); }
+    };
+    reader.onerror = reject;
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+function wireCadastro(){
+  wireCadastroForm('rosterBolsas');
+  wireCadastroForm('rosterBolsasFnd');
+  document.querySelectorAll('.del-btn[data-rk]').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const rk = b.dataset.rk;
+      STATE[rk] = STATE[rk].filter(r=>r.id !== b.dataset.id);
+      await persist(rk);
+      render();
+    });
+  });
+
+  const fileEl = document.getElementById('file_roster');
+  const previewEl = document.getElementById('preview_roster');
+  const confirmBtn = document.getElementById('confirm_roster');
+  let parsed = null;
+
+  fileEl.addEventListener('change', async ()=>{
+    const file = fileEl.files[0];
+    if(!file) return;
+    previewEl.innerHTML = `<div class="hint">Lendo arquivo...</div>`;
+    confirmBtn.style.display = 'none';
+    try{
+      const result = await parseRosterWorkbook(file);
+      if(!result.srvSheetName && !result.fndSheetName){
+        previewEl.innerHTML = `<div class="hint danger">Não encontrei abas "Bolsa de Estudos" ou "Fundações" nesse arquivo.</div>`; return;
+      }
+      parsed = result;
+      previewEl.innerHTML = `
+        <div class="hint ok">✓ ${result.rosterBolsas.length} servidor(es) e ${result.rosterBolsasFnd.length} de fundações encontrados.</div>
+        <div style="max-height:180px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px;">
+          <table><thead><tr><th>Matrícula</th><th>Nome</th><th>Secretaria/Entidade</th><th>Nível</th></tr></thead>
+          <tbody>${[...result.rosterBolsas.slice(0,6), ...result.rosterBolsasFnd.slice(0,2)].map(x=>`<tr><td class="mono">${x.matricula}${x.contrato?'/'+x.contrato:''}</td><td>${x.nome}</td><td>${x.secretaria||'—'}</td><td>${x.nivel}</td></tr>`).join('')}</tbody></table>
+        </div>`;
+      confirmBtn.style.display = 'inline-block';
+    }catch(err){
+      console.error(err);
+      previewEl.innerHTML = `<div class="hint danger">Erro ao ler o arquivo. Verifique se é um .xlsx válido.</div>`;
+    }
+  });
+
+  confirmBtn.addEventListener('click', async ()=>{
+    if(!parsed) return;
+    const total = parsed.rosterBolsas.length + parsed.rosterBolsasFnd.length;
+    if(!confirm(`Substituir o cadastro atual por ${total} beneficiário(s)? Isso apaga o cadastro anterior.`)) return;
+    STATE.rosterBolsas = parsed.rosterBolsas;
+    STATE.rosterBolsasFnd = parsed.rosterBolsasFnd;
+    BASE_META.roster = { count: total, date: new Date().toISOString() };
+    toast('Cadastro de beneficiários atualizado.');
+    render();
+  });
+}
+
+function cadastroForm(key, isFnd){
+  return `
+    <input type="hidden" id="${key}_editid" value="">
+    <div class="grid3">
+      <div class="field"><label>Matrícula</label><input type="text" id="${key}_mat" placeholder="Ex.: 641460"></div>
+      <div class="field"><label>Contrato</label><input type="text" id="${key}_ctr" placeholder="Ex.: 1"></div>
+      <div class="field"><label>Nome completo</label><input type="text" id="${key}_nome" placeholder="Nome do beneficiário"></div>
+    </div>
+    <div class="grid" style="margin-top:10px;">
+      <div class="field">
+        <label>${isFnd ? 'Entidade' : 'Secretaria'}</label>
+        <input type="text" id="${key}_sec" placeholder="${isFnd ? 'Ex.: CULTURA, ESPORTES...' : 'Ex.: SED - Secretaria de Educação'}">
+      </div>
+      <div class="field">
+        <label>Nível de escolaridade</label>
+        <select id="${key}_nivel">
+          <option value="Graduação">Graduação (70%, teto R$ 200,00)</option>
+          <option value="Pós-Graduação">Pós-Graduação (70%, teto R$ 200,00)</option>
+          <option value="Mestrado">Mestrado (70%, teto R$ 350,00)</option>
+          <option value="Doutorado">Doutorado (70%, teto R$ 350,00)</option>
+        </select>
+      </div>
+    </div>
+    <div id="${key}_editnote" class="hint" style="display:none;margin-top:6px;"></div>
+    <div class="row-actions">
+      <button class="btn btn-ghost" id="${key}_clear">Limpar</button>
+      <button class="btn btn-primary" id="${key}_add">Cadastrar beneficiário</button>
+    </div>
+  `;
+}
+
+function cadastroTable(key, isFnd){
+  const rows = STATE[key];
+  if(rows.length===0) return `<div class="empty">Nenhum beneficiário cadastrado ainda.</div>`;
+  return `
+  <div style="max-height:300px;overflow:auto;">
+  <table>
+    <thead><tr><th>Matrícula</th><th>Nome</th><th>${isFnd?'Entidade':'Secretaria'}</th><th>Nível</th><th></th></tr></thead>
+    <tbody>
+      ${rows.map(r=>`<tr>
+        <td class="mono">${r.matricula}${r.contrato?'/'+r.contrato:''}</td>
+        <td>${r.nome}</td>
+        <td>${r.secretaria||'—'}</td>
+        <td>${r.nivel||'—'}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-ghost btn-sm" data-editrk="${key}" data-editid="${r.id}">Editar</button>
+          <button class="del-btn" data-rk="${key}" data-id="${r.id}" title="Remover" style="margin-left:6px;">✕</button>
+        </td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+  </div>`;
+}
+
+function wireCadastroForm(key){
+  const editIdEl = document.getElementById(key+'_editid');
+  const editNoteEl = document.getElementById(key+'_editnote');
+  const addBtn = document.getElementById(key+'_add');
+
+  function resetFormMode(){
+    editIdEl.value = '';
+    editNoteEl.style.display = 'none';
+    editNoteEl.innerHTML = '';
+    addBtn.textContent = 'Cadastrar beneficiário';
+  }
+
+  document.getElementById(key+'_clear').addEventListener('click', ()=>{
+    ['mat','ctr','nome','sec'].forEach(f=>document.getElementById(key+'_'+f).value='');
+    document.getElementById(key+'_nivel').value = 'Graduação';
+    resetFormMode();
+  });
+
+  addBtn.addEventListener('click', async ()=>{
+    const matricula = document.getElementById(key+'_mat').value.trim();
+    const contrato = document.getElementById(key+'_ctr').value.trim();
+    const nome = document.getElementById(key+'_nome').value.trim();
+    const secretaria = document.getElementById(key+'_sec').value.trim();
+    const nivel = document.getElementById(key+'_nivel').value;
+    if(!matricula || !nome){ toast('Informe ao menos matrícula e nome.'); return; }
+
+    const editId = editIdEl.value;
+    if(editId){
+      const rec = STATE[key].find(r=>r.id===editId);
+      if(rec){
+        Object.assign(rec, {matricula, contrato, nome, secretaria, nivel});
+        await persist(key);
+        toast('Cadastro atualizado.');
+      }
+    } else {
+      STATE[key].push({id:'c'+(seq++)+'_'+Date.now(), matricula, contrato, nome, secretaria, nivel});
+      await persist(key);
+      toast('Beneficiário cadastrado.');
+    }
+    document.getElementById(key+'_clear').click();
+    render();
+  });
+
+  document.querySelectorAll(`button[data-editrk="${key}"]`).forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const rec = STATE[key].find(r=>r.id===b.dataset.editid);
+      if(!rec) return;
+      document.getElementById(key+'_mat').value = rec.matricula||'';
+      document.getElementById(key+'_ctr').value = rec.contrato||'';
+      document.getElementById(key+'_nome').value = rec.nome||'';
+      document.getElementById(key+'_sec').value = rec.secretaria||'';
+      document.getElementById(key+'_nivel').value = rec.nivel||'Graduação';
+      editIdEl.value = rec.id;
+      editNoteEl.style.display = 'block';
+      editNoteEl.innerHTML = `Editando cadastro de <b>${rec.nome}</b>. Salve para atualizar ou clique em Limpar para cancelar.`;
+      addBtn.textContent = 'Salvar alterações';
+      document.getElementById(key+'_mat').scrollIntoView({behavior:'smooth', block:'center'});
+    });
+  });
+}
+
+function panelCompetencias(){
+  const sorted = [...COMP_LIST].sort().reverse();
+  const dCur = COMP_DATAS[CURRENT_COMP] || {};
+  // competência anterior mais recente com datas, para sugerir repetir os mesmos dias
+  const anteriorComDatas = [...COMP_LIST].filter(c => c < CURRENT_COMP && COMP_DATAS[c] && (COMP_DATAS[c].prazo || COMP_DATAS[c].fechamento)).sort().reverse()[0] || null;
+  return `
+  <div class="card">
+    <h2><span class="n">+</span> Nova competência</h2>
+    <div class="hint" style="margin-bottom:10px;">Cria (ou abre, se já existir) a pasta do mês/ano informado. Cada competência guarda seus lançamentos separadamente.</div>
+    <div class="grid">
+      <div class="field"><label>Mês / Ano</label><input type="month" id="comp_new_input"></div>
+      <div class="field" style="align-self:end;"><button class="btn btn-primary" id="comp_new_btn" style="width:100%;">Criar / abrir pasta</button></div>
+    </div>
+  </div>
+
+  ${statusPrazo(CURRENT_COMP).nivel==='none' ? '' : prazoBannerHTML().replace(/<button[^>]*data-goto-datas[^>]*>[\s\S]*?<\/button>/, '')}
+
+  <div class="card" id="datas_card">
+    <h2><span class="n">📅</span> Datas da folha — ${compLabel(CURRENT_COMP)}</h2>
+    <div class="hint" style="margin-bottom:10px;">Informe até quando os lançamentos precisam ser feitos e quando a folha fecha. O sistema avisa no topo e na tela de lançamentos quando o prazo estiver próximo ou vencido.</div>
+    <div class="grid3">
+      <div class="field">
+        <label>Lançamentos até (prazo)</label>
+        <input type="date" id="datas_prazo" value="${dCur.prazo||''}">
+      </div>
+      <div class="field">
+        <label>Fechamento da folha</label>
+        <input type="date" id="datas_fechamento" value="${dCur.fechamento||''}">
+      </div>
+      <div class="field">
+        <label>Avisar com quantos dias de antecedência</label>
+        <input type="number" id="datas_aviso" min="0" max="30" step="1" value="${dCur.aviso!==undefined && dCur.aviso!=='' ? dCur.aviso : 3}">
+      </div>
+    </div>
+    <div id="datas_msg" style="margin-top:6px;"></div>
+    <div class="row-actions">
+      <button class="btn btn-ghost" id="datas_limpar" ${dCur.prazo||dCur.fechamento?'':'disabled'}>Remover datas</button>
+      ${anteriorComDatas ? `<button class="btn btn-ghost" id="datas_copiar" title="Usa os mesmos dias do mês da competência ${compLabel(anteriorComDatas)}">Repetir dias de ${compLabel(anteriorComDatas)}</button>` : ''}
+      <button class="btn btn-primary" id="datas_salvar">Salvar datas</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">📁</span> Competências salvas (${sorted.length})</h2>
+    <div class="grid3">
+      ${sorted.map(c => {
+        const d = COMP_DATAS[c] || {};
+        const st = statusPrazo(c);
+        const temNota = NOTAS[c] && NOTAS[c].texto && NOTAS[c].texto.trim();
+        const metas = [];
+        if(d.prazo) metas.push(`Prazo ${fmtDateBR(d.prazo)}`);
+        if(d.fechamento) metas.push(`Fecha ${fmtDateBR(d.fechamento)}`);
+        if(temNota) metas.push('📝 anotações');
+        const alerta = st.nivel==='warn' ? '⏰ ' : (st.nivel==='danger' && c===CURRENT_COMP ? '⛔ ' : '');
+        return `
+        <div class="field" style="margin:0;">
+          <button class="btn ${c===CURRENT_COMP?'btn-primary':'btn-ghost'} btn-comp-folder" data-comp="${c}"
+            style="width:100%;text-align:left;padding:14px 16px;display:flex;align-items:center;gap:10px;">
+            <span style="font-size:20px;">${c===CURRENT_COMP?'📂':'📁'}</span>
+            <span>
+              <div style="font-weight:800;">${compLabel(c)}</div>
+              <div style="font-size:11px;font-weight:500;opacity:.75;">${c===CURRENT_COMP?'competência atual':'clique para abrir'}</div>
+              ${metas.length ? `<div class="folder-meta">${alerta}${metas.join(' · ')}</div>` : ''}
+            </span>
+          </button>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+  `;
+}
+
+// ===== Anotações (bloco de notas por competência) =====
+function panelNotas(){
+  const n = NOTAS[CURRENT_COMP] || { texto:'', atualizadoEm:null };
+  const outras = [...COMP_LIST].filter(c => c !== CURRENT_COMP && NOTAS[c] && NOTAS[c].texto && NOTAS[c].texto.trim()).sort().reverse();
+  return `
+  <div class="card">
+    <h2><span class="n">📝</span> Anotações — ${compLabel(CURRENT_COMP)}</h2>
+    <div class="hint" style="margin-bottom:10px;">Bloco de notas livre desta competência: pendências, combinados, observações para a conferência etc. Salva sozinho enquanto você digita.</div>
+    <textarea class="notas-box" id="notas_texto" placeholder="Ex.:\n- Aguardando protocolo da Fundação de Cultura\n- Conferir horas extras da SESA antes do fechamento\n- Fulano pediu estorno da verba 1221">${escapeHTML(n.texto||'')}</textarea>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap;">
+      <span class="notas-status" id="notas_status">${n.atualizadoEm ? 'Salvo em ' + fmtDate(n.atualizadoEm) : 'Nenhuma anotação ainda.'}</span>
+      <span style="display:flex;gap:8px;">
+        <button class="btn btn-ghost btn-sm" id="notas_carimbo" title="Insere a data e hora atual no cursor">+ Data/hora</button>
+        <button class="btn btn-ghost btn-sm" id="notas_baixar">Baixar (.txt)</button>
+      </span>
+    </div>
+  </div>
+  ${outras.length ? `
+  <div class="card">
+    <h2><span class="n">🗂</span> Anotações de outras competências</h2>
+    ${outras.map(c=>`
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <b style="font-size:13px;color:var(--blue-800);">${compLabel(c)}</b>
+          <span class="hint" style="margin:0;">${NOTAS[c].atualizadoEm ? 'atualizado em ' + fmtDate(NOTAS[c].atualizadoEm) : ''}</span>
+        </div>
+        <div class="notas-preview">${escapeHTML(NOTAS[c].texto)}</div>
+      </div>`).join('')}
+  </div>` : ''}
+  `;
+}
+
+function escapeHTML(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function wireNotas(){
+  const ta = document.getElementById('notas_texto');
+  const status = document.getElementById('notas_status');
+  const comp = CURRENT_COMP;
+  let timer = null;
+  async function salvar(){
+    NOTAS[comp] = { texto: ta.value, atualizadoEm: new Date().toISOString() };
+    const ok = await persistNotas(comp);
+    if(ok) status.textContent = 'Salvo em ' + fmtDate(NOTAS[comp].atualizadoEm);
+  }
+  ta.addEventListener('input', ()=>{
+    status.textContent = 'Salvando...';
+    clearTimeout(timer);
+    timer = setTimeout(salvar, 600);
+  });
+  ta.addEventListener('blur', ()=>{ if(timer){ clearTimeout(timer); timer = null; salvar(); } });
+  document.getElementById('notas_carimbo').addEventListener('click', ()=>{
+    const d = new Date();
+    const stamp = `[${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}] `;
+    const ini = ta.selectionStart ?? ta.value.length, fim = ta.selectionEnd ?? ta.value.length;
+    const antes = ta.value.slice(0, ini);
+    const prefixo = antes && !antes.endsWith('\n') ? '\n' : '';
+    ta.value = antes + prefixo + stamp + ta.value.slice(fim);
+    const pos = (antes + prefixo + stamp).length;
+    ta.focus(); ta.setSelectionRange(pos, pos);
+    ta.dispatchEvent(new Event('input'));
+  });
+  document.getElementById('notas_baixar').addEventListener('click', ()=>{
+    downloadTxt(`anotacoes_${comp}.txt`, `Anotações — ${compLabel(comp)}\r\n\r\n` + ta.value.replace(/\r?\n/g, '\r\n'));
+  });
+}
+
+// desloca uma data AAAA-MM-DD para o mês equivalente na competência destino (mesmo dia, limitado ao fim do mês)
+function shiftDateToComp(ymd, compOrigem, compDestino){
+  if(!ymd) return '';
+  const [y,m,d] = ymd.split('-').map(Number);
+  const [oy,om] = compOrigem.split('-').map(Number);
+  const [dy,dm] = compDestino.split('-').map(Number);
+  const deltaMeses = (dy-oy)*12 + (dm-om);
+  const alvo = new Date(y, m-1+deltaMeses, 1);
+  const ultimo = new Date(alvo.getFullYear(), alvo.getMonth()+1, 0).getDate();
+  return `${alvo.getFullYear()}-${String(alvo.getMonth()+1).padStart(2,'0')}-${String(Math.min(d, ultimo)).padStart(2,'0')}`;
+}
+
+function wireCompetencias(){
+  const prazoEl = document.getElementById('datas_prazo');
+  const fechEl = document.getElementById('datas_fechamento');
+  const avisoEl = document.getElementById('datas_aviso');
+  const msgEl = document.getElementById('datas_msg');
+  function validar(){
+    msgEl.innerHTML = '';
+    if(prazoEl.value && fechEl.value && prazoEl.value > fechEl.value){
+      msgEl.innerHTML = `<div class="hint warn">⚠ O prazo de lançamentos está depois do fechamento da folha. Confira as datas.</div>`;
+    }
+  }
+  prazoEl.addEventListener('change', validar);
+  fechEl.addEventListener('change', validar);
+  validar();
+  document.getElementById('datas_salvar').addEventListener('click', async ()=>{
+    if(!prazoEl.value && !fechEl.value){ toast('Informe ao menos uma das datas.'); return; }
+    const aviso = Math.max(0, Math.min(30, parseInt(avisoEl.value, 10) || 0));
+    COMP_DATAS[CURRENT_COMP] = { prazo: prazoEl.value || '', fechamento: fechEl.value || '', aviso };
+    await persistCompDatas();
+    toast('Datas da folha salvas.');
+    render();
+  });
+  document.getElementById('datas_limpar').addEventListener('click', async ()=>{
+    if(!confirm(`Remover as datas de ${compLabel(CURRENT_COMP)}?`)) return;
+    delete COMP_DATAS[CURRENT_COMP];
+    await persistCompDatas();
+    toast('Datas removidas.');
+    render();
+  });
+  const copiarBtn = document.getElementById('datas_copiar');
+  if(copiarBtn){
+    copiarBtn.addEventListener('click', ()=>{
+      const ant = [...COMP_LIST].filter(c => c < CURRENT_COMP && COMP_DATAS[c] && (COMP_DATAS[c].prazo || COMP_DATAS[c].fechamento)).sort().reverse()[0];
+      if(!ant) return;
+      const d = COMP_DATAS[ant];
+      prazoEl.value = shiftDateToComp(d.prazo, ant, CURRENT_COMP);
+      fechEl.value = shiftDateToComp(d.fechamento, ant, CURRENT_COMP);
+      if(d.aviso !== undefined) avisoEl.value = d.aviso;
+      validar();
+      toast('Datas preenchidas — confira e clique em Salvar.');
+    });
+  }
+
+  document.getElementById('comp_new_btn').addEventListener('click', async ()=>{
+    const v = document.getElementById('comp_new_input').value;
+    if(!v){ toast('Escolha um mês/ano.'); return; }
+    await switchCompetencia(v);
+    activeTab = 'verbas';
+    toast(`Competência ${compLabel(v)} aberta.`);
+    render();
+  });
+  document.querySelectorAll('.btn-comp-folder').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const c = b.dataset.comp;
+      await switchCompetencia(c);
+      activeTab = 'verbas';
+      toast(`Competência ${compLabel(c)} aberta.`);
+      render();
+    });
+  });
+}
+
+
+// ===== Reajuste Geral Anual (RGA) =====
+function rgaSorted(){
+  return [...DATA.rga].sort((a,b)=>a.ano-b.ano);
+}
+
+// aplica os reajustes cadastrados a um valor, entre dois anos (para frente ou para trás)
+function aplicarReajustes(valor, anoDe, anoPara){
+  const sorted = rgaSorted();
+  let v = Number(valor)||0;
+  if(anoPara > anoDe){
+    for(const r of sorted){ if(r.ano > anoDe && r.ano <= anoPara){ v = v * (1 + r.percentual/100); } }
+  } else if(anoPara < anoDe){
+    for(const r of [...sorted].reverse()){ if(r.ano > anoPara && r.ano <= anoDe){ v = v / (1 + r.percentual/100); } }
+  }
+  return v;
+}
+
+function panelRGA(){
+  const anos = rgaSorted();
+  const anoBase = anos.length ? anos[0].ano - 1 : new Date().getFullYear();
+  const anoMaisRecente = anos.length ? anos[anos.length-1].ano : anoBase;
+
+  return `
+  <div class="card">
+    <h2><span class="n">%</span> Reajustes cadastrados</h2>
+    <div class="hint" style="margin-bottom:10px;">
+      Cada reajuste se aplica em cima do valor já reajustado do ano anterior (composto). Cadastre aqui todo ano quando o novo percentual do RGA for publicado.
+    </div>
+    <input type="hidden" id="rga_editidx" value="">
+    <div class="grid3">
+      <div class="field"><label>Ano</label><input type="number" id="rga_ano" placeholder="Ex.: 2027" step="1"></div>
+      <div class="field"><label>Percentual (%)</label><input type="number" id="rga_percentual" placeholder="Ex.: 5,12" step="0.01"></div>
+      <div class="field" style="align-self:end;">
+        <button class="btn btn-ghost" id="rga_clear" style="width:48%;">Limpar</button>
+        <button class="btn btn-primary" id="rga_add" style="width:48%;">Adicionar</button>
+      </div>
+    </div>
+    <div id="rga_editnote" class="hint" style="display:none;margin-top:6px;"></div>
+    <table style="margin-top:14px;">
+      <thead><tr><th>Ano</th><th>Percentual</th><th></th></tr></thead>
+      <tbody>
+        ${anos.length===0 ? `<tr><td colspan="3" class="empty">Nenhum reajuste cadastrado ainda.</td></tr>` : anos.map((r,i)=>{
+          const idxReal = DATA.rga.indexOf(r);
+          return `<tr>
+            <td class="mono">${r.ano}</td>
+            <td class="mono">${r.percentual.toString().replace('.',',')}%</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-ghost btn-sm" data-editrga="${idxReal}">Editar</button>
+              <button class="del-btn" data-delrga="${idxReal}" title="Remover" style="margin-left:6px;">✕</button>
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">🧮</span> Calculadora — converter valor entre anos</h2>
+    <div class="grid3">
+      <div class="field"><label>Valor (R$)</label><input type="number" step="0.01" id="rga_calc_valor" placeholder="0,00"></div>
+      <div class="field"><label>Esse valor é de qual ano?</label>
+        <select id="rga_calc_de">
+          <option value="${anoBase}">${anoBase} (base, sem reajuste)</option>
+          ${anos.map(r=>`<option value="${r.ano}">${r.ano}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label>Trazer valor para qual ano?</label>
+        <select id="rga_calc_para">
+          <option value="${anoBase}">${anoBase} (base, sem reajuste)</option>
+          ${anos.map(r=>`<option value="${r.ano}" ${r.ano===anoMaisRecente?'selected':''}>${r.ano}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-primary btn-sm" id="rga_calc_btn">Calcular</button>
+    </div>
+    <div id="rga_calc_resultado" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">📋</span> Tabela de progressão</h2>
+    <div class="hint" style="margin-bottom:10px;">
+      Valores base editáveis abaixo — a tabela recalcula sozinha aplicando todos os reajustes cadastrados, em cascata, ano a ano.
+    </div>
+    <div class="field" style="max-width:520px;margin-bottom:12px;">
+      <label>Valores base (separados por vírgula)</label>
+      <input type="text" id="rga_base_input" value="${DATA.rgaBase.join(', ')}">
+      <div class="hint">Ex.: 200, 300, 400, 600 — edite e clique em "Atualizar tabela".</div>
+    </div>
+    <div class="row-actions" style="margin-bottom:10px;">
+      <button class="btn btn-ghost btn-sm" id="rga_base_save">Atualizar tabela</button>
+    </div>
+    ${anos.length===0 ? `<div class="hint">Cadastre ao menos um reajuste acima para ver a tabela de progressão.</div>` : `
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr>
+          <th>${anoBase} (base)</th>
+          ${anos.map(r=>`<th>${r.ano} — ${r.percentual.toString().replace('.',',')}%</th>`).join('')}
+        </tr></thead>
+        <tbody>
+          ${DATA.rgaBase.map(base=>`<tr>
+            <td class="mono num">${fmtMoney(base)}</td>
+            ${anos.map(r=>`<td class="mono num">${fmtMoney(aplicarReajustes(base, anoBase, r.ano))}</td>`).join('')}
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    `}
+  </div>
+  `;
+}
+
+function wireRGA(){
+  const anoEl = document.getElementById('rga_ano');
+  const percEl = document.getElementById('rga_percentual');
+  const editIdxEl = document.getElementById('rga_editidx');
+  const editNoteEl = document.getElementById('rga_editnote');
+  const addBtn = document.getElementById('rga_add');
+
+  function resetForm(){
+    anoEl.value=''; percEl.value='';
+    editIdxEl.value='';
+    editNoteEl.style.display='none'; editNoteEl.innerHTML='';
+    addBtn.textContent = 'Adicionar';
+  }
+
+  document.getElementById('rga_clear').addEventListener('click', resetForm);
+
+  addBtn.addEventListener('click', async ()=>{
+    const ano = parseInt(anoEl.value, 10);
+    const percentual = parseFloat(String(percEl.value).replace(',','.'));
+    if(!ano || isNaN(percentual)){ toast('Informe o ano e o percentual do reajuste.'); return; }
+
+    const editIdx = editIdxEl.value;
+    const dupIdx = DATA.rga.findIndex((r,i)=> r.ano === ano && String(i) !== editIdx);
+    if(dupIdx > -1){ toast(`Já existe um reajuste cadastrado para ${ano}. Edite o existente em vez de duplicar.`); return; }
+
+    if(editIdx !== ''){
+      DATA.rga[Number(editIdx)] = { ano, percentual };
+      toast('Reajuste atualizado.');
+    } else {
+      DATA.rga.push({ ano, percentual });
+      toast('Reajuste cadastrado.');
+    }
+    await window.storage.set(STORAGE_KEYS.rga, JSON.stringify(DATA.rga), false);
+    resetForm();
+    render();
+  });
+
+  document.querySelectorAll('button[data-editrga]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const idx = Number(b.dataset.editrga);
+      const r = DATA.rga[idx];
+      if(!r) return;
+      anoEl.value = r.ano; percEl.value = String(r.percentual).replace('.',',');
+      editIdxEl.value = String(idx);
+      editNoteEl.style.display = 'block';
+      editNoteEl.innerHTML = `Editando o reajuste de <b>${r.ano}</b>. Salve para atualizar ou clique em Limpar para cancelar.`;
+      addBtn.textContent = 'Salvar alterações';
+      anoEl.scrollIntoView({behavior:'smooth', block:'center'});
+    });
+  });
+
+  document.querySelectorAll('button[data-delrga]').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const idx = Number(b.dataset.delrga);
+      const r = DATA.rga[idx];
+      if(!confirm(`Remover o reajuste de ${r.ano} (${r.percentual}%)? Isso recalcula a tabela de progressão.`)) return;
+      DATA.rga.splice(idx, 1);
+      await window.storage.set(STORAGE_KEYS.rga, JSON.stringify(DATA.rga), false);
+      toast('Reajuste removido.');
+      render();
+    });
+  });
+
+  document.getElementById('rga_base_save').addEventListener('click', async ()=>{
+    const raw = document.getElementById('rga_base_input').value;
+    const valores = raw.split(',').map(v=>parseFloat(v.trim().replace(',','.'))).filter(v=>!isNaN(v));
+    if(valores.length === 0){ toast('Informe ao menos um valor base válido.'); return; }
+    DATA.rgaBase = valores;
+    await window.storage.set(STORAGE_KEYS.rgaBase, JSON.stringify(DATA.rgaBase), false);
+    toast('Tabela atualizada.');
+    render();
+  });
+
+  document.getElementById('rga_calc_btn').addEventListener('click', ()=>{
+    const valor = parseFloat(String(document.getElementById('rga_calc_valor').value).replace(',','.'));
+    const anoDe = parseInt(document.getElementById('rga_calc_de').value, 10);
+    const anoPara = parseInt(document.getElementById('rga_calc_para').value, 10);
+    const resEl = document.getElementById('rga_calc_resultado');
+    if(isNaN(valor) || valor<=0){ toast('Informe um valor válido.'); return; }
+    const resultado = aplicarReajustes(valor, anoDe, anoPara);
+    resEl.innerHTML = `
+      <div class="summary-card" style="max-width:340px;">
+        <div class="label">Valor em ${anoPara}</div>
+        <div class="value">R$ ${fmtMoney(resultado)}</div>
+        <div class="hint">R$ ${fmtMoney(valor)} (${anoDe}) → R$ ${fmtMoney(resultado)} (${anoPara})</div>
+      </div>`;
+  });
+}
+
+function panelBaseDados(){
+  return `
+  <div class="card">
+    <h2><span class="n">↑</span> Atualizar base — SRV (Servidores da Prefeitura)</h2>
+    <div class="hint" style="margin-bottom:10px;">
+      Base atual: <b>${DATA.srv.length}</b> servidor(es)${BASE_META.srv ? ` · última atualização em ${fmtDate(BASE_META.srv.date)}` : ' · base original da planilha (nunca atualizada por aqui)'}.<br>
+      Gere o relatório em <b>Cadastros &gt; Contratos Funcionários &gt; Ícone de Impressora (Gerar em Documento Excel)</b> e envie o arquivo abaixo. Colunas esperadas: Funcionário, Nome, Cargo, Situação.
+    </div>
+    <input type="file" id="file_srv" accept=".xlsx,.xls">
+    <div id="preview_srv" style="margin-top:10px;"></div>
+    <div class="row-actions">
+      <button class="btn btn-primary" id="confirm_srv" style="display:none;">Confirmar e substituir base SRV</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">+</span> Cadastrar servidor manualmente</h2>
+    <div class="hint" style="margin-bottom:10px;">
+      Use quando um servidor não aparecer na base importada (contratação recente, correção pontual etc.). Preencha os mesmos dados do relatório: Matrícula, Contrato, Nome e Situação.
+    </div>
+    <input type="hidden" id="srv_manual_editidx" value="">
+    <div class="grid">
+      <div class="field"><label>Matrícula</label><input type="text" id="srv_manual_mat" placeholder="Ex.: 19780"></div>
+      <div class="field"><label>Contrato</label><input type="text" id="srv_manual_contrato" placeholder="Ex.: 1"></div>
+      <div class="field" style="grid-column:1/3;"><label>Nome do servidor</label><input type="text" id="srv_manual_nome" placeholder="Nome completo, conforme cadastro"></div>
+      <div class="field"><label>Situação</label>
+        <select id="srv_manual_sit">
+          <option value="Trabalhando">Trabalhando</option>
+          <option value="Afastado">Afastado</option>
+          <option value="Licença">Licença</option>
+          <option value="Férias">Férias</option>
+        </select>
+      </div>
+    </div>
+    <div id="srv_manual_editnote" class="hint" style="display:none;margin-top:6px;"></div>
+    <div class="row-actions">
+      <button class="btn btn-ghost" id="srv_manual_clear">Limpar</button>
+      <button class="btn btn-primary" id="srv_manual_add">Cadastrar servidor</button>
+    </div>
+    <div id="srv_manual_list" style="margin-top:14px;"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">✎</span> Verbas / Códigos cadastrados (${DATA.codigos.length})</h2>
+    <div class="hint" style="margin-bottom:10px;">
+      Cadastre, edite ou remova os códigos de verba usados nos formulários de lançamento. Alterações aqui não afetam lançamentos já registrados.
+    </div>
+    <input type="hidden" id="codigo_editid" value="">
+    <div class="grid3">
+      <div class="field"><label>Código</label><input type="text" id="codigo_cod" placeholder="Ex.: 24 - 5658"></div>
+      <div class="field" style="grid-column:2/3;"><label>Nome</label><input type="text" id="codigo_nome" placeholder="Ex.: Horas Extras 100%"></div>
+      <div class="field">
+        <label>Tipo padrão</label>
+        <select id="codigo_tipo_padrao">
+          <option value="valor">Valor (R$)</option>
+          <option value="referencia">Referência</option>
+        </select>
+        <div class="hint">Define automaticamente o Tipo de Lançamento sempre que essa verba for usada — manual ou em lote.</div>
+      </div>
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label>Descrição / instruções de lançamento</label>
+      <textarea id="codigo_desc" style="width:100%;min-height:80px;padding:9px 10px;border:1px solid var(--line);border-radius:7px;font-size:13.5px;font-family:inherit;" placeholder="Regras de cálculo, observações..."></textarea>
+    </div>
+    <div id="codigo_editnote" class="hint" style="display:none;margin-top:6px;"></div>
+    <div class="row-actions">
+      <button class="btn btn-ghost" id="codigo_clear">Limpar</button>
+      <button class="btn btn-primary" id="codigo_add">Cadastrar verba</button>
+    </div>
+    <div style="max-height:300px;overflow:auto;margin-top:14px;">
+      <table>
+        <thead><tr><th>Código</th><th>Nome</th><th>Tipo padrão</th><th>Descrição</th><th></th></tr></thead>
+        <tbody>
+          ${DATA.codigos.map((c,i)=>`<tr>
+            <td class="mono">${c.codigo}</td>
+            <td>${c.nome}</td>
+            <td>${c.tipoPadrao==='referencia' ? 'Referência' : 'Valor (R$)'}</td>
+            <td style="max-width:320px;white-space:pre-wrap;">${(c.descricao||'').slice(0,140)}${(c.descricao||'').length>140?'…':''}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-ghost btn-sm" data-editcod="${i}">Editar</button>
+              <button class="del-btn" data-delcod="${i}" title="Remover" style="margin-left:6px;">✕</button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  `;
+}
+
+function normHeader(h){
+  return String(h||'').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .trim();
+}
+
+function findCol(headers, candidates){
+  for(let i=0;i<headers.length;i++){
+    const h = normHeader(headers[i]);
+    if(candidates.some(c => h.includes(c))) return i;
+  }
+  return -1;
+}
+
+function parseWorkbook(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = (e)=>{
+      try{
+        const wb = XLSX.read(e.target.result, {type:'array'});
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:'', raw:false});
+        resolve(rows);
+      }catch(err){ reject(err); }
+    };
+    reader.onerror = reject;
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+function wireBaseDados(){
+  wireBaseUpload('srv', 'file_srv', 'preview_srv', 'confirm_srv', false);
+  wireCodigos();
+  wireSrvManual();
+}
+
+function srvManualListHTML(){
+  const manuais = DATA.srv.map((s,i)=>({...s, i})).filter(s=>s.manual);
+  if(manuais.length === 0) return `<div class="hint">Nenhum servidor cadastrado manualmente ainda.</div>`;
+  return `<div class="hint" style="margin-bottom:6px;">Cadastrados manualmente (${manuais.length}):</div>
+  <table><thead><tr><th>Matrícula</th><th>Nome</th><th>Situação</th><th></th></tr></thead><tbody>
+    ${manuais.map(s=>`<tr>
+      <td class="mono">${s.m}</td><td>${cleanName(s.n)}</td><td>${s.s}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-ghost btn-sm" data-editsrvmanual="${s.i}">Editar</button>
+        <button class="del-btn" data-delsrvmanual="${s.i}" title="Remover" style="margin-left:6px;">✕</button>
+      </td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+function wireSrvManual(){
+  const listEl = document.getElementById('srv_manual_list');
+  listEl.innerHTML = srvManualListHTML();
+  const matEl = document.getElementById('srv_manual_mat');
+  const contratoEl = document.getElementById('srv_manual_contrato');
+  const nomeEl = document.getElementById('srv_manual_nome');
+  const sitEl = document.getElementById('srv_manual_sit');
+  const editIdxEl = document.getElementById('srv_manual_editidx');
+  const editNoteEl = document.getElementById('srv_manual_editnote');
+  const addBtn = document.getElementById('srv_manual_add');
+
+  function resetForm(){
+    matEl.value=''; contratoEl.value=''; nomeEl.value=''; sitEl.value='Trabalhando';
+    editIdxEl.value = '';
+    editNoteEl.style.display = 'none';
+    editNoteEl.innerHTML = '';
+    addBtn.textContent = 'Cadastrar servidor';
+  }
+
+  document.getElementById('srv_manual_clear').addEventListener('click', resetForm);
+
+  addBtn.addEventListener('click', async ()=>{
+    const mat = matEl.value.trim();
+    const contrato = contratoEl.value.trim();
+    const nome = nomeEl.value.trim().toUpperCase();
+    const sit = sitEl.value;
+    if(!mat || !nome){ toast('Informe ao menos matrícula e nome.'); return; }
+
+    const m = contrato ? `${mat}-${contrato}` : mat;
+    const editIdx = editIdxEl.value;
+
+    // duplicidade exata (mesma matrícula + mesmo contrato)
+    const exataIdx = DATA.srv.findIndex(s=>s.m === m);
+    if(exataIdx > -1 && String(exataIdx) !== editIdx){
+      toast(`Já existe um servidor cadastrado com a matrícula/contrato "${m}" (${cleanName(DATA.srv[exataIdx].n)}).`);
+      return;
+    }
+
+    // aviso suave: mesma matrícula com contrato diferente já cadastrado
+    if(editIdx === ''){
+      const mesmaMat = DATA.srv.find(s=>splitMat(s.m).matricula === mat);
+      if(mesmaMat && !confirm(`Já existe um cadastro para a matrícula ${mat} (${cleanName(mesmaMat.n)}, contrato ${splitMat(mesmaMat.m).contrato||'—'}). Deseja cadastrar mesmo assim?`)){
+        return;
+      }
+    }
+
+    if(editIdx !== ''){
+      DATA.srv[Number(editIdx)] = { ...DATA.srv[Number(editIdx)], m, n: nome, s: sit };
+      toast('Servidor atualizado.');
+    } else {
+      DATA.srv.push({ m, n: nome, s: sit, manual: true });
+      toast('Servidor cadastrado.');
+    }
+    await persistBase('srv', DATA.srv);
+    resetForm();
+    render();
+  });
+
+  listEl.addEventListener('click', async (e)=>{
+    const editBtn = e.target.closest('[data-editsrvmanual]');
+    if(editBtn){
+      const idx = Number(editBtn.dataset.editsrvmanual);
+      const s = DATA.srv[idx];
+      if(!s) return;
+      const {matricula, contrato} = splitMat(s.m);
+      matEl.value = matricula; contratoEl.value = contrato; nomeEl.value = cleanName(s.n); sitEl.value = s.s;
+      editIdxEl.value = String(idx);
+      editNoteEl.style.display = 'block';
+      editNoteEl.innerHTML = `Editando o cadastro de <b>${cleanName(s.n)}</b>. Salve para atualizar ou clique em Limpar para cancelar.`;
+      addBtn.textContent = 'Salvar alterações';
+      matEl.scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+    const delBtn = e.target.closest('[data-delsrvmanual]');
+    if(delBtn){
+      const idx = Number(delBtn.dataset.delsrvmanual);
+      const s = DATA.srv[idx];
+      if(!confirm(`Remover o servidor "${cleanName(s.n)}" cadastrado manualmente?`)) return;
+      DATA.srv.splice(idx, 1);
+      await persistBase('srv', DATA.srv);
+      toast('Servidor removido.');
+      render();
+    }
+  });
+}
+
+async function persistCodigos(){
+  try{
+    await window.storage.set(STORAGE_KEYS.codigosCustom, JSON.stringify(DATA.codigos), false);
+  }catch(e){ console.error('persistCodigos error', e); toast('Erro ao salvar verba.'); }
+}
+
+function wireCodigos(){
+  const codEl = document.getElementById('codigo_cod');
+  const nomeEl = document.getElementById('codigo_nome');
+  const descEl = document.getElementById('codigo_desc');
+  const tipoPadraoEl = document.getElementById('codigo_tipo_padrao');
+  const editIdEl = document.getElementById('codigo_editid');
+  const editNoteEl = document.getElementById('codigo_editnote');
+  const addBtn = document.getElementById('codigo_add');
+
+  function resetForm(){
+    editIdEl.value = '';
+    editNoteEl.style.display = 'none';
+    editNoteEl.innerHTML = '';
+    addBtn.textContent = 'Cadastrar verba';
+  }
+
+  document.getElementById('codigo_clear').addEventListener('click', ()=>{
+    codEl.value=''; nomeEl.value=''; descEl.value=''; tipoPadraoEl.value='valor';
+    resetForm();
+  });
+
+  addBtn.addEventListener('click', async ()=>{
+    const codigo = codEl.value.trim();
+    const nome = nomeEl.value.trim();
+    const descricao = descEl.value.trim();
+    const tipoPadrao = tipoPadraoEl.value;
+    if(!codigo || !nome){ toast('Informe ao menos o código e o nome da verba.'); return; }
+
+    const editIdx = editIdEl.value;
+    const dupIdx = DATA.codigos.findIndex((c,i)=> c.codigo === codigo && String(i) !== editIdx);
+    if(dupIdx > -1){ toast('Já existe uma verba cadastrada com esse código.'); return; }
+
+    if(editIdx !== ''){
+      DATA.codigos[Number(editIdx)] = { codigo, nome, descricao, tipoPadrao };
+      toast('Verba atualizada.');
+    } else {
+      DATA.codigos.push({ codigo, nome, descricao, tipoPadrao });
+      toast('Verba cadastrada.');
+    }
+    await persistCodigos();
+    document.getElementById('codigo_clear').click();
+    render();
+  });
+
+  document.querySelectorAll('button[data-editcod]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const c = DATA.codigos[Number(b.dataset.editcod)];
+      if(!c) return;
+      codEl.value = c.codigo; nomeEl.value = c.nome; descEl.value = c.descricao||'';
+      tipoPadraoEl.value = c.tipoPadrao==='referencia' ? 'referencia' : 'valor';
+      editIdEl.value = b.dataset.editcod;
+      editNoteEl.style.display = 'block';
+      editNoteEl.innerHTML = `Editando a verba <b>${c.codigo} — ${c.nome}</b>. Salve para atualizar ou clique em Limpar para cancelar.`;
+      addBtn.textContent = 'Salvar alterações';
+      codEl.scrollIntoView({behavior:'smooth', block:'center'});
+    });
+  });
+
+  document.querySelectorAll('button[data-delcod]').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const idx = Number(b.dataset.delcod);
+      const c = DATA.codigos[idx];
+      if(!confirm(`Remover a verba "${c.codigo} — ${c.nome}"? Lançamentos já feitos com esse código não serão afetados.`)) return;
+      DATA.codigos.splice(idx, 1);
+      await persistCodigos();
+      toast('Verba removida.');
+      render();
+    });
+  });
+}
+
+function wireBaseUpload(which, fileId, previewId, confirmId, isFnd){
+  const fileEl = document.getElementById(fileId);
+  const previewEl = document.getElementById(previewId);
+  const confirmBtn = document.getElementById(confirmId);
+  let parsedList = null;
+
+  fileEl.addEventListener('change', async ()=>{
+    const file = fileEl.files[0];
+    if(!file) return;
+    previewEl.innerHTML = `<div class="hint">Lendo arquivo...</div>`;
+    confirmBtn.style.display = 'none';
+    try{
+      const rows = await parseWorkbook(file);
+      let headerRowIdx = rows.findIndex(r => r.filter(c=>String(c).trim()!=='').length >= 2);
+      if(headerRowIdx === -1){ previewEl.innerHTML = `<div class="hint danger">Não foi possível identificar o cabeçalho.</div>`; return; }
+      const headers = rows[headerRowIdx];
+
+      let list = [];
+      if(!isFnd){
+        const colMat = findCol(headers, ['funcionario','matricula']);
+        const colNome = findCol(headers, ['nome']);
+        const colSit = findCol(headers, ['situacao']);
+        if(colMat===-1 || colNome===-1){
+          previewEl.innerHTML = `<div class="hint danger">Colunas "Funcionário" e "Nome" não encontradas no arquivo.</div>`; return;
+        }
+        for(let i=headerRowIdx+1;i<rows.length;i++){
+          const r = rows[i];
+          if(!r || !r[colNome]) continue;
+          list.push({ m: String(r[colMat]).trim(), n: String(r[colNome]).trim(), s: colSit>-1 ? String(r[colSit]).trim() : '' });
+        }
+      } else {
+        const colCod = findCol(headers, ['funcionario - codigo','codigo']);
+        const colCtr = findCol(headers, ['contrato']);
+        const colNome = findCol(headers, ['descricao','nome']);
+        const colSit = findCol(headers, ['situacao']);
+        if(colCod===-1 || colNome===-1){
+          previewEl.innerHTML = `<div class="hint danger">Colunas de código e nome não encontradas no arquivo.</div>`; return;
+        }
+        for(let i=headerRowIdx+1;i<rows.length;i++){
+          const r = rows[i];
+          if(!r || !r[colNome]) continue;
+          const cod = String(r[colCod]).trim();
+          const ctr = colCtr>-1 ? String(r[colCtr]).trim() : '';
+          list.push({ m: ctr ? `${cod}-${ctr}` : cod, n: String(r[colNome]).trim(), s: colSit>-1 ? String(r[colSit]).trim() : '' });
+        }
+      }
+
+      if(list.length === 0){
+        previewEl.innerHTML = `<div class="hint danger">Nenhum registro válido encontrado.</div>`; return;
+      }
+      parsedList = list;
+      const ativos = list.filter(x=>/trabalhando/i.test(x.s)).length;
+      previewEl.innerHTML = `
+        <div class="hint ok">✓ ${list.length} registro(s) lidos (${ativos} com situação "Trabalhando"). Confira uma amostra abaixo antes de confirmar.</div>
+        <div style="max-height:180px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px;">
+          <table><thead><tr><th>Matrícula</th><th>Nome</th><th>Situação</th></tr></thead>
+          <tbody>${list.slice(0,8).map(x=>`<tr><td class="mono">${x.m}</td><td>${x.n}</td><td>${x.s}</td></tr>`).join('')}</tbody></table>
+        </div>`;
+      confirmBtn.style.display = 'inline-block';
+    }catch(err){
+      console.error(err);
+      previewEl.innerHTML = `<div class="hint danger">Erro ao ler o arquivo. Verifique se é um .xlsx válido.</div>`;
+    }
+  });
+
+  confirmBtn.addEventListener('click', async ()=>{
+    if(!parsedList) return;
+    if(!confirm(`Substituir a base atual por ${parsedList.length} registro(s)? Essa ação atualiza a lista usada em todos os lançamentos.`)) return;
+    if(which==='srv') DATA.srv = parsedList; else DATA.srvfnd = parsedList;
+    await persistBase(which, parsedList);
+    toast('Base atualizada com sucesso.');
+    render();
+  });
+}
+
+function panelResumo(){
+  const v = STATE.verbas.filter(r=>!r.avulso);
+  const avulsosResumo = STATE.verbas.filter(r=>r.avulso);
+  const pendentes = v.filter(r=>!r.importado);
+  const importados = v.filter(r=>r.importado);
+  const totV = v.reduce((a,r)=>a+Number(r.valor||0),0);
+  const totVRef = v.filter(r=>r.tipo==='referencia').length;
+  const totAvulso = avulsosResumo.length;
+  const notaAtual = (NOTAS[CURRENT_COMP] && NOTAS[CURRENT_COMP].texto || '').trim();
+
+  return `
+  ${prazoBannerHTML()}
+  <div class="hint" style="margin-bottom:12px;">Exibindo competência: <b>${compLabel(CURRENT_COMP)}</b>. Troque na aba 📁 Competências para consultar outro mês.</div>
+  <div class="summary-grid" style="grid-template-columns:1fr 1fr;">
+    <div class="summary-card"><div class="label">Total em Valor (R$)</div><div class="value">R$ ${fmtMoney(totV)}</div><div class="hint">${v.length} lançamento(s) para importação${totAvulso ? ` · ${totAvulso} avulso(s) à parte` : ''}</div></div>
+    <div class="summary-card"><div class="label">Lançamentos por Referência</div><div class="value">${totVRef}</div><div class="hint">não somados em R$</div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">↧</span> Pendentes de importação (${pendentes.length}) — layout IPM: Matrícula · Contrato · Verba · Valor</h2>
+    <div class="hint" style="margin-bottom:8px;">
+      Copie o conteúdo abaixo e cole no sistema da folha. Depois de importar, clique em <b>"Marcar importação como realizada"</b> — esses lançamentos saem daqui e novos lançamentos feitos depois ficam separados, sem se misturar com o que já foi importado.
+    </div>
+    <textarea class="export-box" readonly id="export_verbas">${exportVerbasFundacoes(pendentes)}</textarea>
+    <div class="row-actions">
+      <button class="btn btn-ghost btn-sm" id="copy_verbas">Copiar</button>
+      <button class="btn btn-primary btn-sm" id="download_verbas">Baixar arquivo (.txt)</button>
+      <button class="btn btn-primary btn-sm" id="marcar_importado" ${pendentes.length===0?'disabled':''}>✓ Marcar importação como realizada</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">✓</span> Já importados (${importados.length})</h2>
+    ${importados.length === 0 ? `<div class="hint">Nenhum lançamento marcado como importado ainda nesta competência.</div>` : `
+    <div style="max-height:260px;overflow:auto;">
+      <table>
+        <thead><tr><th>Matrícula</th><th>Nome</th><th>Verba</th><th class="num">Valor / Referência</th><th>Importado em</th></tr></thead>
+        <tbody>
+          ${importados.map(r=>`<tr>
+            <td class="mono">${r.matricula}${r.contrato?'/'+r.contrato:''}</td>
+            <td>${cleanName(r.nome)}</td>
+            <td><span class="badge-verba">${r.verbaCodigo}</span> ${r.verbaNome||''}</td>
+            <td class="num mono">${r.tipo==='referencia' ? `Ref: ${r.referencia}` : `R$ ${fmtMoney(r.valor)}`}</td>
+            <td class="mono">${fmtDate(r.importadoEm)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="row-actions" style="margin-top:10px;">
+      <button class="btn btn-ghost btn-sm" id="download_importados">Baixar arquivo dos já importados (.txt)</button>
+    </div>
+    `}
+  </div>
+
+  <div class="card" style="border-left:3px solid var(--gold);">
+    <h2><span class="n" style="background:var(--gold);">A</span> Avulsos — fundações (fora da importação)</h2>
+    ${avulsosResumo.length === 0 ? `<div class="hint">Nenhum lançamento avulso nesta competência.</div>` : `
+    <div class="hint" style="margin-bottom:8px;">
+      ${avulsosResumo.length} lançamento(s) avulso(s) · R$ ${fmtMoney(avulsosResumo.filter(r=>r.tipo!=='referencia').reduce((a,r)=>a+Number(r.valor||0),0))} em valor ·
+      <b>${avulsosResumo.filter(r=>!r.lancado).length}</b> pendente(s) de lançar manualmente. Eles não aparecem no arquivo de importação acima.
+    </div>
+    <div class="row-actions" style="margin-top:6px;">
+      <button class="btn btn-ghost btn-sm" data-goto-avulsos="1">Ver avulsos</button>
+      <button class="btn btn-ghost btn-sm" id="resumo_av_baixar">Baixar lista dos avulsos (.txt)</button>
+    </div>`}
+  </div>
+
+  <div class="card">
+    <h2><span class="n">📝</span> Anotações da competência</h2>
+    ${notaAtual ? `<div class="notas-preview">${escapeHTML(notaAtual)}</div>` : `<div class="hint">Nenhuma anotação para ${compLabel(CURRENT_COMP)}.</div>`}
+    <div class="row-actions" style="margin-top:10px;">
+      <button class="btn btn-ghost btn-sm" data-goto-notas="1">${notaAtual ? 'Editar anotações' : 'Escrever anotações'}</button>
+    </div>
+  </div>
+
+  <div class="footer-note">Os dados ficam salvos automaticamente neste navegador para a competência ${compLabel(CURRENT_COMP)}.</div>
+  <div class="row-actions" style="margin-top:10px;">
+    <button class="btn btn-danger btn-sm" id="reset_all">Limpar todos os lançamentos desta competência</button>
+  </div>
+  `;
+}
+
+function downloadTxt(filename, content){
+  const blob = new Blob([content], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+}
+
+function exportVerbasFundacoes(rows){
+  if(rows.length===0) return '(sem lançamentos)';
+  return rows.map(r => {
+    const matricula = String(r.matricula||'').padStart(10, '0');
+    const contrato = String(r.contrato||'0').padStart(2, '0');
+    const verba = String(r.verbaCodigo||'').padStart(4, '0');
+    // valor/referência em centavos, sem vírgula, 11 dígitos com zeros à esquerda
+    const numRaw = r.tipo === 'referencia' ? String(r.referencia||'0') : String(r.valor||0);
+    const centavos = Math.round(parseFloat(numRaw.replace(',', '.')) * 100) || 0;
+    const valorCol = String(centavos).padStart(11, '0');
+    return matricula + contrato + verba + valorCol + '\t\t\t\t';
+  }).join('\r\n');
+}
+// versão com quebras de linha reais (\r\n), para gerar o arquivo baixado —
+// a <textarea> normaliza \r\n para \n no DOM, então o download recalcula direto dos dados
+function exportVerbasFundacoesArquivo(rows){
+  if(rows.length===0) return '';
+  return exportVerbasFundacoes(rows) + '\r\n';
+}
+function exportBolsas(rows){
+  if(rows.length===0) return '(sem lançamentos)';
+  return rows.map(r => [r.matricula, r.contrato, 279, String(r.reembolsar.toFixed(2)).replace('.',',')].join('\t')).join('\n');
+}
+
+function wireResumo(){
+  document.getElementById('copy_verbas').addEventListener('click', async ()=>{
+    const pendentes = STATE.verbas.filter(r=>!r.importado && !r.avulso);
+    const texto = exportVerbasFundacoesArquivo(pendentes);
+    try{
+      await navigator.clipboard.writeText(texto);
+    }catch(e){
+      const el = document.getElementById('export_verbas');
+      el.select(); document.execCommand('copy');
+    }
+    toast('Copiado para a área de transferência.');
+  });
+  document.getElementById('download_verbas').addEventListener('click', ()=>{
+    const pendentes = STATE.verbas.filter(r=>!r.importado && !r.avulso);
+    downloadTxt(`importacao_verbas_${CURRENT_COMP}.txt`, exportVerbasFundacoesArquivo(pendentes));
+    toast('Arquivo baixado.');
+  });
+  const marcarBtn = document.getElementById('marcar_importado');
+  if(marcarBtn){
+    marcarBtn.addEventListener('click', async ()=>{
+      const pendentes = STATE.verbas.filter(r=>!r.importado && !r.avulso);
+      if(pendentes.length === 0) return;
+      if(!confirm(`Marcar ${pendentes.length} lançamento(s) como importado(s) para a folha? Lançamentos feitos depois disso ficarão separados.`)) return;
+      const agora = new Date().toISOString();
+      pendentes.forEach(r=>{ r.importado = true; r.importadoEm = agora; });
+      await persist('verbas');
+      toast('Importação marcada como realizada.');
+      render();
+    });
+  }
+  const downloadImportadosBtn = document.getElementById('download_importados');
+  if(downloadImportadosBtn){
+    downloadImportadosBtn.addEventListener('click', ()=>{
+      const importados = STATE.verbas.filter(r=>r.importado && !r.avulso);
+      downloadTxt(`importados_verbas_${CURRENT_COMP}.txt`, exportVerbasFundacoesArquivo(importados));
+      toast('Arquivo baixado.');
+    });
+  }
+  const resAvBaixar = document.getElementById('resumo_av_baixar');
+  if(resAvBaixar) resAvBaixar.addEventListener('click', ()=>{
+    downloadTxt(`avulsos_fundacoes_${CURRENT_COMP}.txt`, exportAvulsosLista(STATE.verbas.filter(r=>r.avulso)));
+    toast('Lista dos avulsos baixada.');
+  });
+  document.getElementById('reset_all').addEventListener('click', async ()=>{
+    if(!confirm('Isso vai apagar todos os lançamentos salvos desta competência. Confirmar?')) return;
+    for(const key of ['verbas']){
+      STATE[key] = [];
+      await persist(key);
+    }
+    toast('Competência limpa.');
+    render();
+  });
+}
+
+iniciar();
+
+</script>
