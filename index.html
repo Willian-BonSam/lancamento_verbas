@@ -296,6 +296,8 @@
   <div class="tabs" id="tabs">
     <div class="tab active" data-tab="competencias">📁 Competências</div>
     <div class="tab" data-tab="verbas">Lançamento de Verbas</div>
+    <div class="tab" data-tab="bolsacad">🎓 Bolsa – Cadastro</div>
+    <div class="tab" data-tab="bolsalanc">🎓 Bolsa – Lançamento</div>
     <div class="tab" data-tab="notas">📝 Anotações</div>
     <div class="tab" data-tab="basedados">Base de Servidores</div>
     <div class="tab" data-tab="rga">📊 Reajustes (RGA)</div>
@@ -330,7 +332,7 @@ const SB_URL = 'https://llvwhdsqmeukpwzbcrlw.supabase.co';
 const SB_KEY = 'sb_publishable_QEMEUJ7dskr5oiCjXguhzA_iFkd8JLp';
 const sb = supabase.createClient(SB_URL, SB_KEY);
 let STORAGE_MODE = 'db', PERFIL = null, EH_ADMIN = false, PODE_EDITAR = false;
-const POR_LINHA = k => k.startsWith('lancamentos:') || ['base:srv:custom','base:srvfnd:custom','roster:bolsas','roster:bolsasfnd'].includes(k);
+const POR_LINHA = k => k.startsWith('lancamentos:') || ['base:srv:custom','base:srvfnd:custom','roster:bolsas','roster:bolsasfnd','bolsa_cad:todos'].includes(k);
 const SNAP = {};
 const idDe = (k,o) => String(k.startsWith('base:') ? o.m : o.id);
 const ordem = id => { const m = /^[a-z]\d+_(\d+)/.exec(id); return m ? Number(m[1]) : 0; };
@@ -355,8 +357,28 @@ window.storage = {
     return {key, value: JSON.stringify(rows.map(r=>r.dados)), shared:true};
   },
   async set(key, value){
-    if(!PODE_EDITAR) throw new Error('Perfil somente consulta');
     const dados = JSON.parse(value);
+    const bolsaOk = key.startsWith('bolsa_cad:') && PERFIL && (PERFIL.cadastra_bolsa || EH_ADMIN);
+    if(!PODE_EDITAR && !bolsaOk){
+      if(!key.startsWith('lancamentos:')) throw new Error('Perfil somente consulta');
+      const snapL = SNAP[key] || new Map(), novoL = new Map(dados.map(o=>[String(o.id), o]));
+      const sem = o => { const c={...o}; delete c.conferido; return JSON.stringify(c); };
+      const mudou = [];
+      if(novoL.size !== snapL.size) throw new Error('Perfil somente consulta');
+      for(const [id,o] of novoL){
+        const ant = snapL.get(id); if(ant === undefined) throw new Error('Perfil somente consulta');
+        if(ant === JSON.stringify(o)) continue;
+        if(sem(JSON.parse(ant)) !== sem(o)) throw new Error('Perfil somente consulta');
+        mudou.push(o);
+      }
+      for(const o of mudou){
+        const {error} = await sb.rpc('conferir',{p_colecao:key,p_id:String(o.id),p_valor:!!o.conferido});
+        if(error) throw error;
+        snapL.set(String(o.id), JSON.stringify(o));
+      }
+      return {key, value, shared:true};
+    }
+
     if(!POR_LINHA(key)){
       const {error} = await sb.from('registros').upsert({colecao:key,id:'_',dados});
       if(error) throw error;
@@ -380,7 +402,7 @@ window.storage = {
 const css = document.createElement('style');
 css.textContent = `
 body.leitura .del-btn, body.leitura [id$="_add"], body.leitura [id$="_clear"], body.leitura [id*="_paste_"],
-body.leitura [data-toggleconf], body.leitura [data-togglelanc], body.leitura [data-editlk], body.leitura [data-editlid],
+body.leitura [data-togglelanc], body.leitura [data-editlk], body.leitura [data-editlid],
 body.leitura [data-editid], body.leitura [data-editrk], body.leitura [data-editsrvmanual], body.leitura [data-delsrvmanual],
 body.leitura [data-editrga], body.leitura [data-delrga], body.leitura [data-editcod], body.leitura [data-delcod], body.leitura button[data-id],
 body.leitura #reset_all, body.leitura #marcar_importado, body.leitura #datas_salvar, body.leitura #datas_limpar, body.leitura #comp_new_btn,
@@ -435,7 +457,11 @@ async function painelAcessos(){
    <h3>2. Substituição (permite lançar no período)</h3>
    <div class="l"><select id="p_user"></select><input type="date" id="p_ini"><input type="date" id="p_fim"><button class="btn btn-primary btn-sm" id="p_subs">Salvar</button></div>
    <div id="p_lista"></div>
-   <h3>3. Importar dados</h3>
+   <h3>3. Menus do colega selecionado acima</h3>
+   <div id="p_menus" class="l"></div>
+   <label class="l" style="font-size:13px"><input type="checkbox" id="p_cadbolsa"> Pode cadastrar beneficiários da bolsa (ex.: Juliana)</label>
+   <div class="l"><button class="btn btn-primary btn-sm" id="p_salvarmenus">Salvar menus</button></div>
+   <h3>4. Importar dados</h3>
    <div style="font-size:12.5px;color:#555">Aceita o arquivo de backup (.json) gerado pelo console ou a base inicial.</div>
    <div class="l"><input type="file" id="p_arq" accept=".json"></div>
    <div id="p_msg" style="font-size:13px;margin-top:8px"></div>
@@ -444,9 +470,10 @@ async function painelAcessos(){
   const msg = t => d.querySelector('#p_msg').textContent = t;
   d.querySelector('#p_fechar').onclick = ()=>d.close();
   async function recarregar(){
-    const {data:ps} = await sb.from('perfis').select('user_id,nome,admin').order('nome');
+    const {data:ps} = await sb.from('perfis').select('user_id,nome,admin,menus,cadastra_bolsa').order('nome'); window._PS = ps || [];
     const sel = d.querySelector('#p_user'); sel.innerHTML='';
     (ps||[]).filter(p=>!p.admin).forEach(p=>sel.add(new Option(p.nome, p.user_id)));
+    preencherMenus();
     const nomes = Object.fromEntries((ps||[]).map(p=>[p.user_id,p.nome]));
     const {data:ss} = await sb.from('substituicoes').select('id,user_id,inicio,fim').order('inicio',{ascending:false});
     const box = d.querySelector('#p_lista'); box.innerHTML='';
@@ -475,13 +502,28 @@ async function painelAcessos(){
       msg(`Importação concluída (${n} itens). Atualize a página.`);
     }catch(e){ msg('Erro na importação: '+e.message); }
   };
+  function preencherMenus(){
+    const p = (window._PS||[]).find(x=>x.user_id===d.querySelector('#p_user').value);
+    const box = d.querySelector('#p_menus'); box.innerHTML='';
+    MENUS.forEach(([k,t])=>{ const l=document.createElement('label'); l.style.cssText='font-size:13px;display:flex;gap:4px;align-items:center';
+      const c=document.createElement('input'); c.type='checkbox'; c.value=k; c.checked = !p || !p.menus || p.menus.includes(k);
+      l.append(c,t); box.append(l); });
+    d.querySelector('#p_cadbolsa').checked = !!(p && p.cadastra_bolsa);
+  }
+  d.querySelector('#p_user').onchange = preencherMenus;
+  d.querySelector('#p_salvarmenus').onclick = async()=>{
+    const u=d.querySelector('#p_user').value; if(!u) return msg('Escolha o colega.');
+    const marc=[...d.querySelectorAll('#p_menus input:checked')].map(c=>c.value);
+    const {error}=await sb.from('perfis').update({menus: marc.length===MENUS.length ? null : marc, cadastra_bolsa: d.querySelector('#p_cadbolsa').checked}).eq('user_id',u);
+    msg(error ? error.message : 'Menus salvos. Valem no próximo acesso do colega.'); recarregar();
+  };
   recarregar();
 }
 
 async function iniciar(){
   const {data:{session}} = await sb.auth.getSession();
   if(!session) return telaLogin();
-  const {data:perfil} = await sb.from('perfis').select('nome,admin').eq('user_id',session.user.id).maybeSingle();
+  const {data:perfil} = await sb.from('perfis').select('nome,admin,menus,cadastra_bolsa').eq('user_id',session.user.id).maybeSingle();
   if(!perfil) return telaLogin('Seu usuário ainda não foi liberado. Fale com o administrador.', true);
   PERFIL = perfil; EH_ADMIN = perfil.admin;
   const {data:pe} = await sb.rpc('pode_editar'); PODE_EDITAR = !!pe;
@@ -3235,6 +3277,110 @@ function wireResumo(){
     toast('Competência limpa.');
     render();
   });
+}
+
+// ===== menus por usuário + módulo Bolsa de Estudos =====
+const MENUS = [['competencias','Competências'],['verbas','Lançamento de Verbas'],['bolsalanc','Bolsa – Lançamento'],['notas','Anotações'],['basedados','Base de Servidores'],['rga','Reajustes (RGA)'],['resumo','Resumo & Exportar']];
+const NIVEIS = ['Graduação','Pós-Graduação','Tecnólogo','Mestrado','Doutorado'];
+STORAGE_KEYS.bolsaCad = 'bolsa_cad:todos'; STATE.bolsaCad = [];
+const bcEdita = () => EH_ADMIN || !!(PERFIL && PERFIL.cadastra_bolsa);
+const menuPermitido = t => t==='bolsacad' ? bcEdita() : (EH_ADMIN || !PERFIL.menus || PERFIL.menus.includes(t));
+function aplicarMenus(){
+  const ok = [];
+  document.querySelectorAll('#tabs .tab').forEach(el=>{ const p = menuPermitido(el.dataset.tab); el.style.display = p?'':'none'; if(p) ok.push(el.dataset.tab); });
+  if(!ok.includes(activeTab)) activeTab = ok[0] || 'competencias';
+}
+const _rp = renderPanel, _wp = wirePanel;
+renderPanel = t => t==='bolsacad' ? panelBolsaCad() : t==='bolsalanc' ? panelBolsaLanc() : _rp(t);
+wirePanel = t => t==='bolsacad' ? wireBolsaCad() : t==='bolsalanc' ? wireBolsaLanc() : _wp(t);
+const _la = loadAll;
+loadAll = async function(){
+  await _la();
+  try{ const r = await window.storage.get(STORAGE_KEYS.bolsaCad); STATE.bolsaCad = r && r.value ? JSON.parse(r.value) : []; }catch(e){ STATE.bolsaCad = []; }
+  try{ const r = await window.storage.get(STORAGE_KEYS.baseSrvFnd); if(r && r.value) DATA.srvfnd = JSON.parse(r.value); }catch(e){}
+  aplicarMenus(); render();
+};
+const esc = x => String(x==null?'':x).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dtBR = d => d ? d.split('-').reverse().join('/') : '';
+
+function panelBolsaCad(){
+  const lista = STATE.bolsaCad.slice().sort((a,b)=>a.nome.localeCompare(b.nome));
+  const form = bcEdita() ? `<div class="grid" style="grid-template-columns:1fr 2fr 1fr;gap:10px">
+      <div class="field"><label>Vínculo</label><select id="bc_vinc"><option value="PMN">Prefeitura (PMN)</option><option value="FUND">Fundação</option></select></div>
+      <div class="field" style="position:relative"><label>Servidor (digite o nome)</label><input id="bc_nome" autocomplete="off" placeholder="Digite o nome..."><div id="bc_ac" class="autocomplete-list" style="display:none"></div></div>
+      <div class="field"><label>Matrícula</label><input id="bc_mat" readonly placeholder="—"></div></div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+      <div class="field"><label>Cargo efetivo</label><input id="bc_cargo" placeholder="Ex.: Secretário Escolar"></div>
+      <div class="field"><label>Entidade (só fundações)</label><input id="bc_ent"></div></div>
+    <div class="grid" style="grid-template-columns:2fr 1fr;gap:10px;margin-top:10px">
+      <div class="field"><label>Nome do curso</label><input id="bc_curso"></div>
+      <div class="field"><label>Nível do curso</label><select id="bc_nivel">${NIVEIS.map(n=>`<option>${n}</option>`).join('')}</select></div></div>
+    <div class="row-actions"><button class="btn btn-ghost" id="bc_limpar">Limpar</button><button class="btn btn-primary" id="bc_salvar">Cadastrar</button></div>`
+    : '<div class="hint">Você tem acesso somente para consulta nesta aba.</div>';
+  return `<div class="card"><h2>Cadastro de beneficiários — Bolsa de Estudos</h2>${form}</div>
+  <div class="card"><h2>Beneficiários cadastrados (${lista.length})</h2><div style="overflow-x:auto"><table><thead><tr><th>Matrícula</th><th>Nome</th><th>Vínculo</th><th>Cargo</th><th>Curso</th><th>Nível</th><th>Cadastro</th><th></th></tr></thead><tbody>
+  ${lista.map(c=>`<tr><td class="mono">${esc(c.matricula)}${c.contrato?'/'+esc(c.contrato):''}</td><td>${esc(c.nome)}</td><td>${c.vinculo==='FUND'?'Fundação':'PMN'}</td><td>${esc(c.cargo)}</td><td>${esc(c.curso)}</td><td>${esc(c.nivel)}</td><td>${dtBR(c.cadastradoEm)}</td><td>${bcEdita()?`<button class="btn btn-danger btn-sm" data-bcdel="${esc(c.id)}">Remover</button>`:''}</td></tr>`).join('') || '<tr><td colspan="8">Nenhum beneficiário cadastrado.</td></tr>'}
+  </tbody></table></div></div>`;
+}
+function wireBolsaCad(){
+  document.querySelectorAll('[data-bcdel]').forEach(b=>b.onclick = async()=>{
+    STATE.bolsaCad = STATE.bolsaCad.filter(c=>c.id!==b.dataset.bcdel); await persist('bolsaCad'); render(); });
+  const nomeEl = document.getElementById('bc_nome'); if(!nomeEl) return;
+  const ac = document.getElementById('bc_ac'), matEl = document.getElementById('bc_mat'), vinc = document.getElementById('bc_vinc');
+  let picked = null;
+  const base = () => (vinc.value==='FUND' ? (DATA.srvfnd||[]) : (DATA.srv||[]));
+  nomeEl.addEventListener('input', ()=>{
+    picked = null; matEl.value = '';
+    const q = nomeEl.value.trim().toUpperCase(); ac.innerHTML = '';
+    if(q.length < 2){ ac.style.display='none'; return; }
+    base().filter(x=>String(x.n).toUpperCase().includes(q)).slice(0,8).forEach(x=>{
+      const it = document.createElement('div'); it.style.cssText='padding:6px 10px;cursor:pointer';
+      it.textContent = `${x.n} · ${x.m}`;
+      it.onclick = ()=>{ picked = x; nomeEl.value = x.n; matEl.value = x.m; ac.style.display='none'; };
+      ac.append(it); });
+    ac.style.display = ac.children.length ? 'block' : 'none';
+  });
+  vinc.onchange = ()=>{ picked=null; nomeEl.value=''; matEl.value=''; };
+  document.getElementById('bc_limpar').onclick = ()=>render();
+  document.getElementById('bc_salvar').onclick = async()=>{
+    const cargo = document.getElementById('bc_cargo').value.trim(), curso = document.getElementById('bc_curso').value.trim();
+    if(!picked) return toast('Escolha o servidor na lista de sugestões.');
+    if(!cargo || !curso) return toast('Preencha o cargo e o nome do curso.');
+    const [matricula, contrato=''] = String(picked.m).split(/[\/-]/);
+    const nivel = document.getElementById('bc_nivel').value, vinculo = vinc.value, entidade = document.getElementById('bc_ent').value.trim();
+    const ex = STATE.bolsaCad.find(c=>c.matricula===matricula && c.contrato===contrato && c.vinculo===vinculo);
+    if(ex) Object.assign(ex,{cargo,curso,nivel,entidade});
+    else STATE.bolsaCad.push({id:'k'+(seq++)+'_'+Date.now(), matricula, contrato, nome:picked.n, cargo, curso, nivel, vinculo, entidade, comp:CURRENT_COMP, cadastradoEm:makeDataStr()});
+    await persist('bolsaCad'); toast(ex ? 'Cadastro atualizado.' : 'Beneficiário cadastrado.'); render();
+  };
+}
+
+const bcRoster = v => STATE.bolsaCad.filter(c=>c.vinculo===v).map(c=>({matricula:c.matricula, contrato:c.contrato, nome:c.nome, nivel:c.nivel,
+  secretaria:[(v==='FUND' && c.entidade) ? c.entidade : c.cargo, c.curso].filter(Boolean).join(' · ')}));
+function panelBolsaLanc(){
+  const ajusta = h => h.replace('Secretaria / Entidade','Cargo · Curso').replace('<b>Beneficiários Bolsas</b>','a aba <b>Bolsa – Cadastro</b>');
+  return `<div class="card"><div class="row-actions" style="justify-content:flex-start"><button class="btn btn-primary" id="bl_export">⬇ Exportar Excel (novos cadastros + lançamentos)</button></div></div>`
+    + ajusta(panelBolsa('bolsas','Prefeitura (PMN)',bcRoster('PMN'))) + ajusta(panelBolsa('bolsasfnd','Fundações',bcRoster('FUND')));
+}
+function wireBolsaLanc(){
+  wireBolsa('bolsas', bcRoster('PMN')); wireBolsa('bolsasfnd', bcRoster('FUND'));
+  document.getElementById('bl_export').onclick = exportarBolsaXlsx;
+}
+function exportarBolsaXlsx(){
+  const cad = STATE.bolsaCad, busca = (r,v)=>cad.find(c=>c.matricula===r.matricula && (c.contrato||'')===(r.contrato||'') && c.vinculo===v) || {};
+  const novos = cad.filter(c=>c.comp===CURRENT_COMP).map(c=>({'Matrícula':c.matricula+(c.contrato?'/'+c.contrato:''),'Nome':c.nome,'Vínculo':c.vinculo==='FUND'?'Fundação':'Prefeitura','Cargo':c.cargo,'Curso':c.curso,'Nível':c.nivel,'Entidade':c.entidade||'','Cadastrado em':dtBR(c.cadastradoEm)}));
+  const lin = (rows,v) => {
+    const o = rows.map(r=>{ const c=busca(r,v), pago=Number(r.pago||0);
+      return {'Matrícula':r.matricula+(r.contrato?'/'+r.contrato:''),'Nome':r.nome,'Cargo':c.cargo||'','Curso':c.curso||'','Nível':r.nivel,'Valor pago':pago,'70%':+(pago*0.7).toFixed(2),'Limite':capForNivel(r.nivel),'Valor a reembolsar':Number(r.reembolsar||0)}; });
+    const soma = k => +o.reduce((a,x)=>a+x[k],0).toFixed(2);
+    if(o.length) o.push({'Nome':'TOTAL','Valor pago':soma('Valor pago'),'70%':soma('70%'),'Valor a reembolsar':soma('Valor a reembolsar')});
+    return o; };
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(novos), 'Novos cadastros');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(lin(STATE.bolsas,'PMN')), 'Lançamentos PMN');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(lin(STATE.bolsasfnd,'FUND')), 'Lançamentos Fundações');
+  XLSX.writeFile(wb, `Bolsa_de_Estudos_${CURRENT_COMP}.xlsx`);
+  toast('Planilha exportada.');
 }
 
 iniciar();
