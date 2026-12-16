@@ -3057,19 +3057,21 @@ function wireBaseUpload(which, fileId, previewId, confirmId, isFnd){
         const colMat = findCol(headers, ['funcionario','matricula']);
         const colNome = findCol(headers, ['nome']);
         const colSit = findCol(headers, ['situacao']);
+        const colCargo = findCol(headers, ['cargo']);
         if(colMat===-1 || colNome===-1){
           previewEl.innerHTML = `<div class="hint danger">Colunas "Funcionário" e "Nome" não encontradas no arquivo.</div>`; return;
         }
         for(let i=headerRowIdx+1;i<rows.length;i++){
           const r = rows[i];
           if(!r || !r[colNome]) continue;
-          list.push({ m: String(r[colMat]).trim(), n: String(r[colNome]).trim(), s: colSit>-1 ? String(r[colSit]).trim() : '' });
+          list.push({ m: String(r[colMat]).trim(), n: String(r[colNome]).trim(), s: colSit>-1 ? String(r[colSit]).trim() : '', ...(colCargo>-1 && r[colCargo] ? {c: String(r[colCargo]).trim()} : {}) });
         }
       } else {
         const colCod = findCol(headers, ['funcionario - codigo','codigo']);
         const colCtr = findCol(headers, ['contrato']);
         const colNome = findCol(headers, ['descricao','nome']);
         const colSit = findCol(headers, ['situacao']);
+        const colCargoF = findCol(headers, ['cargo']);
         if(colCod===-1 || colNome===-1){
           previewEl.innerHTML = `<div class="hint danger">Colunas de código e nome não encontradas no arquivo.</div>`; return;
         }
@@ -3078,7 +3080,7 @@ function wireBaseUpload(which, fileId, previewId, confirmId, isFnd){
           if(!r || !r[colNome]) continue;
           const cod = String(r[colCod]).trim();
           const ctr = colCtr>-1 ? String(r[colCtr]).trim() : '';
-          list.push({ m: ctr ? `${cod}-${ctr}` : cod, n: String(r[colNome]).trim(), s: colSit>-1 ? String(r[colSit]).trim() : '' });
+          list.push({ m: ctr ? `${cod}-${ctr}` : cod, n: String(r[colNome]).trim(), s: colSit>-1 ? String(r[colSit]).trim() : '', ...(colCargoF>-1 && r[colCargoF] ? {c: String(r[colCargoF]).trim()} : {}) });
         }
       }
 
@@ -3088,7 +3090,7 @@ function wireBaseUpload(which, fileId, previewId, confirmId, isFnd){
       parsedList = list;
       const ativos = list.filter(x=>/trabalhando/i.test(x.s)).length;
       previewEl.innerHTML = `
-        <div class="hint ok">✓ ${list.length} registro(s) lidos (${ativos} com situação "Trabalhando"). Confira uma amostra abaixo antes de confirmar.</div>
+        <div class="hint ok">✓ ${list.length} registro(s) lidos (${ativos} com situação "Trabalhando"; ${list.filter(x=>x.c).length} com cargo). Confira uma amostra abaixo antes de confirmar.</div>
         <div style="max-height:180px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px;">
           <table><thead><tr><th>Matrícula</th><th>Nome</th><th>Situação</th></tr></thead>
           <tbody>${list.slice(0,8).map(x=>`<tr><td class="mono">${x.m}</td><td>${x.n}</td><td>${x.s}</td></tr>`).join('')}</tbody></table>
@@ -3283,6 +3285,8 @@ function wireResumo(){
 const MENUS = [['competencias','Competências'],['verbas','Lançamento de Verbas'],['bolsalanc','Bolsa – Lançamento'],['notas','Anotações'],['basedados','Base de Servidores'],['rga','Reajustes (RGA)'],['resumo','Resumo & Exportar']];
 const NIVEIS = ['Graduação','Pós-Graduação','Tecnólogo','Mestrado','Doutorado'];
 STORAGE_KEYS.bolsaCad = 'bolsa_cad:todos'; STATE.bolsaCad = [];
+function mapaCargos(){ const m=new Map(); [...(DATA.srv||[]),...(DATA.srvfnd||[])].forEach(x=>{ if(x.c) m.set(String(x.m).replace('-','/'), x.c); }); return m; }
+const cargoDe = (c,mp) => mp.get(c.matricula+'/'+(c.contrato||'')) || c.cargo || '';
 const bcEdita = () => EH_ADMIN || !!(PERFIL && PERFIL.cadastra_bolsa);
 const menuPermitido = t => t==='bolsacad' ? bcEdita() : (EH_ADMIN || !PERFIL.menus || PERFIL.menus.includes(t));
 function aplicarMenus(){
@@ -3304,14 +3308,15 @@ const esc = x => String(x==null?'':x).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&
 const dtBR = d => d ? d.split('-').reverse().join('/') : '';
 
 function panelBolsaCad(){
+  const mp = mapaCargos();
   const lista = STATE.bolsaCad.slice().sort((a,b)=>a.nome.localeCompare(b.nome));
   const form = bcEdita() ? `<div class="grid" style="grid-template-columns:1fr 2fr 1fr;gap:10px">
       <div class="field"><label>Vínculo</label><select id="bc_vinc"><option value="PMN">Prefeitura (PMN)</option><option value="FUND">Fundação</option></select></div>
       <div class="field" style="position:relative"><label>Servidor (digite o nome)</label><input id="bc_nome" autocomplete="off" placeholder="Digite o nome..."><div id="bc_ac" class="autocomplete-list" style="display:none"></div></div>
       <div class="field"><label>Matrícula</label><input id="bc_mat" readonly placeholder="—"></div></div>
     <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
-      <div class="field"><label>Cargo efetivo</label><input id="bc_cargo" placeholder="Ex.: Secretário Escolar"></div>
-      <div class="field"><label>Entidade (só fundações)</label><input id="bc_ent"></div></div>
+      <div class="field"><label>Cargo efetivo (vem da base importada)</label><input id="bc_cargo" placeholder="Ex.: Secretário Escolar"></div>
+      <div class="field" id="bc_entwrap" style="display:none"><label>Fundação / entidade</label><select id="bc_ent"><option value="ESPORTES">Esportes</option><option value="NAVETRAN">NAVETRAN</option><option value="IAN">IAN</option><option value="CULTURA">Cultura</option></select></div></div>
     <div class="grid" style="grid-template-columns:2fr 1fr;gap:10px;margin-top:10px">
       <div class="field"><label>Nome do curso</label><input id="bc_curso"></div>
       <div class="field"><label>Nível do curso</label><select id="bc_nivel">${NIVEIS.map(n=>`<option>${n}</option>`).join('')}</select></div></div>
@@ -3319,7 +3324,7 @@ function panelBolsaCad(){
     : '<div class="hint">Você tem acesso somente para consulta nesta aba.</div>';
   return `<div class="card"><h2>Cadastro de beneficiários — Bolsa de Estudos</h2>${form}</div>
   <div class="card"><h2>Beneficiários cadastrados (${lista.length})</h2><div style="overflow-x:auto"><table><thead><tr><th>Matrícula</th><th>Nome</th><th>Vínculo</th><th>Cargo</th><th>Curso</th><th>Nível</th><th>Cadastro</th><th></th></tr></thead><tbody>
-  ${lista.map(c=>`<tr><td class="mono">${esc(c.matricula)}${c.contrato?'/'+esc(c.contrato):''}</td><td>${esc(c.nome)}</td><td>${c.vinculo==='FUND'?'Fundação':'PMN'}</td><td>${esc(c.cargo)}</td><td>${esc(c.curso)}</td><td>${esc(c.nivel)}</td><td>${dtBR(c.cadastradoEm)}</td><td>${bcEdita()?`<button class="btn btn-danger btn-sm" data-bcdel="${esc(c.id)}">Remover</button>`:''}</td></tr>`).join('') || '<tr><td colspan="8">Nenhum beneficiário cadastrado.</td></tr>'}
+  ${lista.map(c=>`<tr><td class="mono">${esc(c.matricula)}${c.contrato?'/'+esc(c.contrato):''}</td><td>${esc(c.nome)}</td><td>${c.vinculo==='FUND'?'Fundação':'PMN'}</td><td>${esc(cargoDe(c,mp))}</td><td>${esc(c.curso)}</td><td>${esc(c.nivel)}</td><td>${dtBR(c.cadastradoEm)}</td><td>${bcEdita()?`<button class="btn btn-danger btn-sm" data-bcdel="${esc(c.id)}">Remover</button>`:''}</td></tr>`).join('') || '<tr><td colspan="8">Nenhum beneficiário cadastrado.</td></tr>'}
   </tbody></table></div></div>`;
 }
 function wireBolsaCad(){
@@ -3336,18 +3341,18 @@ function wireBolsaCad(){
     base().filter(x=>String(x.n).toUpperCase().includes(q)).slice(0,8).forEach(x=>{
       const it = document.createElement('div'); it.style.cssText='padding:6px 10px;cursor:pointer';
       it.textContent = `${x.n} · ${x.m}`;
-      it.onclick = ()=>{ picked = x; nomeEl.value = x.n; matEl.value = x.m; ac.style.display='none'; };
+      it.onclick = ()=>{ picked = x; nomeEl.value = x.n; matEl.value = x.m; ac.style.display='none'; const cg=document.getElementById('bc_cargo'); cg.value = x.c || ''; cg.readOnly = !!x.c; cg.placeholder = x.c ? '' : 'Cargo não consta na base — digite'; };
       ac.append(it); });
     ac.style.display = ac.children.length ? 'block' : 'none';
   });
-  vinc.onchange = ()=>{ picked=null; nomeEl.value=''; matEl.value=''; };
+  vinc.onchange = ()=>{ picked=null; nomeEl.value=''; matEl.value=''; document.getElementById('bc_entwrap').style.display = vinc.value==='FUND' ? '' : 'none'; };
   document.getElementById('bc_limpar').onclick = ()=>render();
   document.getElementById('bc_salvar').onclick = async()=>{
     const cargo = document.getElementById('bc_cargo').value.trim(), curso = document.getElementById('bc_curso').value.trim();
     if(!picked) return toast('Escolha o servidor na lista de sugestões.');
     if(!cargo || !curso) return toast('Preencha o cargo e o nome do curso.');
     const [matricula, contrato=''] = String(picked.m).split(/[\/-]/);
-    const nivel = document.getElementById('bc_nivel').value, vinculo = vinc.value, entidade = document.getElementById('bc_ent').value.trim();
+    const nivel = document.getElementById('bc_nivel').value, vinculo = vinc.value, entidade = vinc.value==='FUND' ? document.getElementById('bc_ent').value : '';
     const ex = STATE.bolsaCad.find(c=>c.matricula===matricula && c.contrato===contrato && c.vinculo===vinculo);
     if(ex) Object.assign(ex,{cargo,curso,nivel,entidade});
     else STATE.bolsaCad.push({id:'k'+(seq++)+'_'+Date.now(), matricula, contrato, nome:picked.n, cargo, curso, nivel, vinculo, entidade, comp:CURRENT_COMP, cadastradoEm:makeDataStr()});
@@ -3355,8 +3360,8 @@ function wireBolsaCad(){
   };
 }
 
-const bcRoster = v => STATE.bolsaCad.filter(c=>c.vinculo===v).map(c=>({matricula:c.matricula, contrato:c.contrato, nome:c.nome, nivel:c.nivel,
-  secretaria:[(v==='FUND' && c.entidade) ? c.entidade : c.cargo, c.curso].filter(Boolean).join(' · ')}));
+const bcRoster = v => { const mp = mapaCargos(); return STATE.bolsaCad.filter(c=>c.vinculo===v).map(c=>({matricula:c.matricula, contrato:c.contrato, nome:c.nome, nivel:c.nivel,
+  secretaria:[(v==='FUND' && c.entidade) ? c.entidade : cargoDe(c,mp), c.curso].filter(Boolean).join(' · ')})); };
 function panelBolsaLanc(){
   const ajusta = h => h.replace('Secretaria / Entidade','Cargo · Curso').replace('<b>Beneficiários Bolsas</b>','a aba <b>Bolsa – Cadastro</b>');
   return `<div class="card"><div class="row-actions" style="justify-content:flex-start"><button class="btn btn-primary" id="bl_export">⬇ Exportar Excel (novos cadastros + lançamentos)</button></div></div>`
@@ -3367,11 +3372,12 @@ function wireBolsaLanc(){
   document.getElementById('bl_export').onclick = exportarBolsaXlsx;
 }
 function exportarBolsaXlsx(){
+  const mp = mapaCargos();
   const cad = STATE.bolsaCad, busca = (r,v)=>cad.find(c=>c.matricula===r.matricula && (c.contrato||'')===(r.contrato||'') && c.vinculo===v) || {};
-  const novos = cad.filter(c=>c.comp===CURRENT_COMP).map(c=>({'Matrícula':c.matricula+(c.contrato?'/'+c.contrato:''),'Nome':c.nome,'Vínculo':c.vinculo==='FUND'?'Fundação':'Prefeitura','Cargo':c.cargo,'Curso':c.curso,'Nível':c.nivel,'Entidade':c.entidade||'','Cadastrado em':dtBR(c.cadastradoEm)}));
+  const novos = cad.filter(c=>c.comp===CURRENT_COMP).map(c=>({'Matrícula':c.matricula+(c.contrato?'/'+c.contrato:''),'Nome':c.nome,'Vínculo':c.vinculo==='FUND'?'Fundação':'Prefeitura','Cargo':cargoDe(c,mp),'Curso':c.curso,'Nível':c.nivel,'Entidade':c.entidade||'','Cadastrado em':dtBR(c.cadastradoEm)}));
   const lin = (rows,v) => {
     const o = rows.map(r=>{ const c=busca(r,v), pago=Number(r.pago||0);
-      return {'Matrícula':r.matricula+(r.contrato?'/'+r.contrato:''),'Nome':r.nome,'Cargo':c.cargo||'','Curso':c.curso||'','Nível':r.nivel,'Valor pago':pago,'70%':+(pago*0.7).toFixed(2),'Limite':capForNivel(r.nivel),'Valor a reembolsar':Number(r.reembolsar||0)}; });
+      return {'Matrícula':r.matricula+(r.contrato?'/'+r.contrato:''),'Nome':r.nome,'Cargo':cargoDe(c,mp),'Curso':c.curso||'','Nível':r.nivel,'Valor pago':pago,'70%':+(pago*0.7).toFixed(2),'Limite':capForNivel(r.nivel),'Valor a reembolsar':Number(r.reembolsar||0)}; });
     const soma = k => +o.reduce((a,x)=>a+x[k],0).toFixed(2);
     if(o.length) o.push({'Nome':'TOTAL','Valor pago':soma('Valor pago'),'70%':soma('70%'),'Valor a reembolsar':soma('Valor a reembolsar')});
     return o; };
@@ -3382,6 +3388,28 @@ function exportarBolsaXlsx(){
   XLSX.writeFile(wb, `Bolsa_de_Estudos_${CURRENT_COMP}.xlsx`);
   toast('Planilha exportada.');
 }
+
+// ===== Resumo: arquivo de importação da Bolsa de Estudos (somente PMN, verba 279) =====
+const bolsaPmnLinhas = () => (STATE.bolsas||[]).filter(r=>Number(r.reembolsar||0)>0)
+  .map(r=>({matricula:r.matricula, contrato:r.contrato, verbaCodigo:279, tipo:'valor', valor:Number(r.reembolsar)}));
+const _prs = panelResumo;
+panelResumo = () => {
+  const rows = bolsaPmnLinhas(), tot = rows.reduce((a,r)=>a+r.valor,0);
+  return _prs() + `<div class="card"><h2><span class="n">🎓</span> Bolsa de Estudos (PMN) — verba 279 — ${rows.length} lançamento(s) · R$ ${fmtMoney(tot)}</h2>
+    <div class="hint" style="margin-bottom:8px">Mesmo layout das demais verbas: Matrícula · Contrato · Verba · Valor. Somente Prefeitura; as Fundações ficam fora deste arquivo.</div>
+    <textarea class="export-box" readonly id="export_bolsa">${exportVerbasFundacoes(rows)}</textarea>
+    <div class="row-actions"><button class="btn btn-ghost btn-sm" id="copy_bolsa">Copiar</button><button class="btn btn-primary btn-sm" id="download_bolsa">Baixar arquivo (.txt)</button></div></div>`;
+};
+const _wr = wireResumo;
+wireResumo = () => {
+  _wr();
+  document.getElementById('copy_bolsa').onclick = async()=>{
+    try{ await navigator.clipboard.writeText(exportVerbasFundacoesArquivo(bolsaPmnLinhas())); }
+    catch(e){ const el=document.getElementById('export_bolsa'); el.select(); document.execCommand('copy'); }
+    toast('Copiado para a área de transferência.'); };
+  document.getElementById('download_bolsa').onclick = ()=>{
+    downloadTxt(`importacao_bolsa_279_${CURRENT_COMP}.txt`, exportVerbasFundacoesArquivo(bolsaPmnLinhas())); toast('Arquivo baixado.'); };
+};
 
 iniciar();
 
